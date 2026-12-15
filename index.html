@@ -3,98 +3,231 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Happy Hanukkah, Xavier, Kane &amp; Jacob!</title>
+<title>Happy Hanukkah, all the Liquid Cooled Crusaders!</title>
 <style>
+  :root { --gold: #ffd75e; --deep-gold: #c9a227; --navy: #0a1633; }
   body { margin: 0; min-height: 100vh; display: grid; place-items: center; text-align: center;
          font-family: Georgia, serif; color: #f5f0e1;
          /* yahu.jpg sits next to this file; if it's missing only the gradients show */
-         background: linear-gradient(rgba(10,22,51,.7), rgba(10,22,51,.7)), url(yahu.jpg) center / cover fixed,
-                     radial-gradient(#1c3d8f, #0a1633); }
-  h1 { font-size: clamp(2rem, 6vw, 3.5rem); margin: .2em 0; color: #ffd75e; }
+         background: linear-gradient(rgba(10,22,51,.55), rgba(10,22,51,.8)), url(yahu.jpg) center 15% / cover fixed,
+                     radial-gradient(#1c3d8f, var(--navy)); }
+  #sparkles { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+  main { max-width: 860px; margin: 2rem 1rem; padding: 2rem 1.5rem; border-radius: 24px;
+         background: rgba(10,22,51,.55); backdrop-filter: blur(6px); box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+  h1 { font-size: clamp(2rem, 6vw, 3.5rem); margin: .2em 0; color: var(--gold); text-shadow: 0 0 18px rgba(255,180,0,.5); }
+  h2 { color: var(--gold); font-size: 1.3rem; margin: 0 0 .5rem; }
   .he { font-size: 2rem; direction: rtl; }
-  .menorah { display: flex; justify-content: center; align-items: flex-end; gap: 12px; margin: 2rem 0 0; }
+  .play { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin-top: 1.5rem; }
+  .play section { display: flex; flex-direction: column; align-items: center; }
+
+  /* Menorah */
+  .menorah { display: flex; justify-content: center; align-items: flex-end; gap: 12px; margin: 2.5rem 0 0; }
   .candle { width: 16px; height: 70px; background: #e8eefc; border-radius: 3px; position: relative; }
   .candle.shamash { height: 105px; }
+  .candle.lit { box-shadow: 0 -30px 30px -10px rgba(255,190,0,.6); }
   .candle.lit::before { content: ""; position: absolute; left: 50%; top: -26px; width: 14px; height: 24px;
          transform: translateX(-50%); border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
          background: radial-gradient(circle at 50% 70%, #fff6b0, #ffb300 60%, #ff6a00);
          animation: flicker .15s infinite alternate; }
   @keyframes flicker { to { transform: translateX(-50%) scale(1.08, .94); } }
-  .base { width: 300px; height: 12px; margin: 0 auto 1.5rem; background: #ffd75e; border-radius: 6px; }
+  .base { width: 260px; height: 12px; margin: 0 auto 1.5rem; background: var(--gold); border-radius: 6px; }
   button { font: inherit; font-size: 1.1rem; padding: .6em 1.4em; border: 0; border-radius: 999px;
-           background: #ffd75e; color: #0a1633; cursor: pointer; }
-  .dreidel { display: flex; flex-direction: column; align-items: center; margin: 1.5rem auto 0; perspective: 400px;
-             width: max-content; padding: 0 30px; cursor: grab; touch-action: none; user-select: none; }
+           background: var(--gold); color: var(--navy); cursor: pointer; }
+  button.small { font-size: .9rem; padding: .4em 1em; background: transparent; color: var(--gold); border: 1px solid var(--gold); }
+
+  /* Dreidel */
+  .dreidel { display: flex; flex-direction: column; align-items: center; perspective: 500px;
+             padding: 0 40px; cursor: grab; touch-action: none; user-select: none; transform-origin: 50% 100%; }
   .dreidel:active { cursor: grabbing; }
-  .hint { font-size: .9rem; opacity: .8; margin: .3rem 0 0; }
+  .dreidel .handle { width: 12px; height: 28px; background: var(--deep-gold); border-radius: 4px; }
+  .dreidel .body { width: 80px; height: 80px; position: relative; transform-style: preserve-3d; }
+  .dreidel .body span { position: absolute; inset: 0; box-sizing: border-box; display: grid; place-items: center;
+         font-size: 2.6rem; color: var(--navy); background: linear-gradient(135deg, #ffe58a, var(--gold) 50%, #e0b53a);
+         border: 2px solid var(--deep-gold); backface-visibility: hidden; }
+  .dreidel .body span:nth-child(1) { transform: rotateY(0deg) translateZ(40px); }
+  .dreidel .body span:nth-child(2) { transform: rotateY(90deg) translateZ(40px); }
+  .dreidel .body span:nth-child(3) { transform: rotateY(180deg) translateZ(40px); }
+  .dreidel .body span:nth-child(4) { transform: rotateY(270deg) translateZ(40px); }
+  .dreidel .tip { width: 0; height: 0; border: 40px solid transparent; border-top-color: var(--deep-gold); border-bottom: 0; }
+  .hint { font-size: .9rem; opacity: .8; margin: .5rem 0 0; }
+  #dreidel-result { min-height: 3em; margin: .5rem 0; }
+  .players { list-style: none; padding: 0; margin: .5rem 0; display: flex; gap: .5rem; flex-wrap: wrap; justify-content: center; }
+  .players li { padding: .4em .8em; border-radius: 12px; border: 1px solid rgba(255,215,94,.4); min-width: 4.5em; }
+  .players li b { display: block; font-size: 1.3rem; color: var(--gold); }
+  .players li.turn { background: var(--gold); color: var(--navy); }
+  .players li.turn b { color: var(--navy); }
+  .players li.out { opacity: .4; text-decoration: line-through; }
+  .pot { margin: 0 0 .5rem; }
+
+  /* Falling gelt */
+  .gelt { position: fixed; top: -3rem; font-size: 2rem; pointer-events: none; z-index: 10;
+          animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(calc(100vh + 6rem)) rotate(720deg); } }
+
+  .sig { margin-top: 1.5rem; font-style: italic; font-size: 1.3rem; }
   .credit { position: fixed; bottom: 4px; right: 8px; font-size: .7rem; opacity: .6; margin: 0; }
   .credit a { color: inherit; }
-  .dreidel .handle { width: 10px; height: 22px; background: #c9a227; border-radius: 3px; }
-  .dreidel .body { width: 60px; height: 60px; position: relative; transform-style: preserve-3d; }
-  .dreidel .body span { position: absolute; inset: 0; box-sizing: border-box; display: grid; place-items: center;
-         font-size: 2rem; color: #0a1633; background: #ffd75e; border: 2px solid #c9a227; backface-visibility: hidden; }
-  .dreidel .body span:nth-child(1) { transform: rotateY(0deg) translateZ(30px); }
-  .dreidel .body span:nth-child(2) { transform: rotateY(90deg) translateZ(30px); }
-  .dreidel .body span:nth-child(3) { transform: rotateY(180deg) translateZ(30px); }
-  .dreidel .body span:nth-child(4) { transform: rotateY(270deg) translateZ(30px); }
-  .dreidel .tip { width: 0; height: 0; border: 30px solid transparent; border-top-color: #c9a227; border-bottom: 0; }
   @media (prefers-reduced-motion: reduce) { .candle.lit::before { animation: none; } }
-  .sig { margin-top: 1.5rem; font-style: italic; font-size: 1.3rem; }
 </style>
 </head>
 <body>
+<canvas id="sparkles" aria-hidden="true"></canvas>
 <main>
   <div class="he" lang="he">חנוכה שמח</div>
-  <h1>Happy Hanukkah,<br>Xavier, Kane &amp; Jacob!</h1>
+  <h1>Happy Hanukkah,<br>all the Liquid Cooled Crusaders!</h1>
   <p>Eight nights of light, latkes and sufganiyot. 🕎</p>
-  <!-- Israeli dreidel: פ = "a great miracle happened here" -->
-  <div class="dreidel" id="dreidel" role="button" tabindex="0" aria-label="Spin the dreidel"><div class="handle"></div>
-    <div class="body" lang="he"><span>נ</span><span>ג</span><span>ה</span><span>פ</span></div><div class="tip"></div></div>
-  <p class="hint">Drag the dreidel sideways to spin it</p>
-  <p id="dreidel-result" aria-live="polite"></p>
-  <div class="menorah" aria-hidden="true"></div>
-  <div class="base" aria-hidden="true"></div>
-  <button id="light">Light the shamash</button>
-  <p id="status" aria-live="polite"></p>
+
+  <div class="play">
+    <section aria-label="Dreidel game">
+      <h2>Dreidel for gelt</h2>
+      <ul class="players" id="players"></ul>
+      <p class="pot" id="pot"></p>
+      <!-- Israeli dreidel: נ ג ה פ = "Nes Gadol Haya Po", "a great miracle happened here" -->
+      <div class="dreidel" id="dreidel" role="button" tabindex="0" aria-label="Spin the dreidel"><div class="handle"></div>
+        <div class="body" lang="he"><span>נ</span><span>ג</span><span>ה</span><span>פ</span></div><div class="tip"></div></div>
+      <p class="hint">Flick the dreidel sideways (or press Space) to spin</p>
+      <p id="dreidel-result" aria-live="polite"></p>
+      <button class="small" id="new-game">New game</button>
+    </section>
+
+    <section aria-label="Menorah">
+      <h2>Light the menorah</h2>
+      <div class="menorah" aria-hidden="true"></div>
+      <div class="base" aria-hidden="true"></div>
+      <button id="light">Light the shamash</button>
+      <p id="status" aria-live="polite"></p>
+    </section>
+  </div>
+
   <p class="sig">With love, from the Big Yahu :D</p>
 </main>
 <p class="credit">Photo: Avi Ohayon, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, via Wikimedia Commons</p>
 <script>
-  // Dreidel: drag to turn it, let go to fling it; it slows down by friction.
-  const dreidel = document.getElementById('dreidel'), dBody = dreidel.querySelector('.body');
-  let angle = 0, vel = 0, lastX = 0, lastT = 0, dragging = false, spinning = false, target = null;
-  // Same order as the faces in the HTML. Together the letters stand for "Nes Gadol Haya Po":
-  // "a great miracle happened here".
-  const faces = [
-    'נ Nun (Nes, "miracle"): nothing happens, you get nothing.',
-    'ג Gimel (Gadol, "great"): you take the whole pot!',
-    'ה Hey (Haya, "happened"): you take half the pot.',
-    'פ Pe (Po, "here"): you put one into the pot.',
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---- Effects: chime, gelt shower, sparkles ----
+  let audio;
+  function chime(freq, len = 0.6) {
+    audio ||= new AudioContext();
+    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+    o.type = 'triangle'; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.15, t); g.gain.exponentialRampToValueAtTime(0.001, t + len);
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t + len);
+  }
+  function geltShower(n) {
+    if (calm) return;
+    for (let i = 0; i < n; i++) {
+      const c = document.createElement('span');
+      c.className = 'gelt'; c.textContent = '🪙'; c.setAttribute('aria-hidden', 'true');
+      c.style.left = Math.random() * 100 + 'vw';
+      c.style.animationDuration = 2 + Math.random() * 2 + 's';
+      c.style.animationDelay = Math.random() * 0.8 + 's';
+      c.onanimationend = () => c.remove();
+      document.body.append(c);
+    }
+  }
+  const cv = document.getElementById('sparkles'), cx = cv.getContext('2d');
+  const resize = () => { cv.width = innerWidth; cv.height = innerHeight; };
+  resize(); addEventListener('resize', resize);
+  const dots = Array.from({ length: 70 }, () => ({
+    x: Math.random(), y: Math.random(), r: Math.random() * 2 + 0.5,
+    s: Math.random() * 0.0008 + 0.0002, p: Math.random() * 6 }));
+  function drawSparkles(t) {
+    cx.clearRect(0, 0, cv.width, cv.height);
+    for (const d of dots) {
+      if (!calm) { d.y -= d.s; if (d.y < 0) d.y = 1; } // embers drifting upward
+      cx.globalAlpha = 0.35 + 0.35 * Math.sin(t / 500 + d.p);
+      cx.fillStyle = '#ffd75e';
+      cx.beginPath(); cx.arc(d.x * cv.width, d.y * cv.height, d.r, 0, 7); cx.fill();
+    }
+  }
+
+  // ---- Dreidel game rules (pure; tested from the command line) ----
+  // GAME-START
+  const FACES = [
+    { letter: 'נ', name: 'Nun', word: 'Nes', meaning: 'miracle' },
+    { letter: 'ג', name: 'Gimel', word: 'Gadol', meaning: 'great' },
+    { letter: 'ה', name: 'Hey', word: 'Haya', meaning: 'happened' },
+    { letter: 'פ', name: 'Pe', word: 'Po', meaning: 'here' },
   ];
+  function ante(g) { for (const p of g.players) if (p.gelt > 0) { p.gelt--; g.pot++; } }
+  function newGame(names, start = 8) {
+    const g = { players: names.map(name => ({ name, gelt: start })), pot: 0, turn: 0, winner: null };
+    ante(g);
+    return g;
+  }
+  // face: index into FACES. Applies it to the current player; returns what happened.
+  function play(g, face) {
+    const p = g.players[g.turn];
+    let msg;
+    if (face === 0) msg = `${p.name} gets nothing.`;
+    else if (face === 1) { msg = `${p.name} takes the whole pot: ${g.pot} gelt!`; p.gelt += g.pot; g.pot = 0; }
+    else if (face === 2) { const h = Math.ceil(g.pot / 2); msg = `${p.name} takes half the pot: ${h} gelt.`; p.gelt += h; g.pot -= h; }
+    else { p.gelt--; g.pot++; msg = `${p.name} puts one gelt in.`; }
+    if (g.pot <= 1) { ante(g); msg += ' Pot is low, everyone antes up.'; }
+    // Gelt is conserved and the pot is never left at <= 1, so someone always stays in.
+    const left = g.players.filter(q => q.gelt > 0);
+    if (left.length === 1) { g.winner = left[0].name; return msg; }
+    do g.turn = (g.turn + 1) % g.players.length; while (g.players[g.turn].gelt === 0);
+    return msg;
+  }
+  // GAME-END
+
+  const NAMES = ['Xavier', 'Kane', 'Jacob'];
+  let game = newGame(NAMES);
+  const playersEl = document.getElementById('players'), potEl = document.getElementById('pot');
   const result = document.getElementById('dreidel-result');
-  const show = () => { dBody.style.transform = `rotateY(${angle}deg)`; };
+  function render() {
+    playersEl.innerHTML = game.players.map((p, i) =>
+      `<li class="${i === game.turn && !game.winner ? 'turn' : ''} ${p.gelt === 0 ? 'out' : ''}">${p.name}<b>${p.gelt}</b></li>`).join('');
+    potEl.textContent = game.winner ? `🏆 ${game.winner} wins all the gelt!` : `Pot: ${game.pot} 🪙 · ${game.players[game.turn].name}'s turn`;
+  }
+  render();
+  document.getElementById('new-game').onclick = () => { game = newGame(NAMES); result.textContent = ''; render(); };
+
+  // ---- Dreidel physics: drag/flick to spin, friction slows it, it settles on a face ----
+  const dreidel = document.getElementById('dreidel'), dBody = dreidel.querySelector('.body');
+  let angle = 0, vel = 0, lastX = 0, lastT = 0, dragging = false, spinning = false, target = null, tilt = 0;
+  const startSpin = () => { spinning = true; target = null; result.textContent = ''; };
   dreidel.addEventListener('pointerdown', e => {
-    dragging = true; spinning = true; target = null; result.textContent = ''; vel = 0; lastX = e.clientX; lastT = e.timeStamp;
+    dragging = true; startSpin(); vel = 0; lastX = e.clientX; lastT = e.timeStamp;
     dreidel.setPointerCapture(e.pointerId);
   });
   dreidel.addEventListener('pointermove', e => {
     if (!dragging) return;
     const dx = e.clientX - lastX, dt = Math.max(e.timeStamp - lastT, 1);
     angle += dx * 2; vel = dx * 2 / dt * 16; // deg per ~60fps frame
-    lastX = e.clientX; lastT = e.timeStamp; show();
+    lastX = e.clientX; lastT = e.timeStamp;
   });
   const release = e => {
     dragging = false;
     if (e.timeStamp - lastT > 100) vel = 0; // held still before letting go: no fling
+    // A lazy nudge still gets a real spin, so nobody can just pick a letter.
+    if (Math.abs(vel) < 15) vel = (vel < 0 ? -1 : 1) * (15 + Math.random() * 15);
   };
   dreidel.addEventListener('pointerup', release);
   dreidel.addEventListener('pointercancel', release);
   dreidel.addEventListener('keydown', e => {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); vel += 30; spinning = true; target = null; result.textContent = ''; }
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); startSpin(); vel += 15 + Math.random() * 25; }
   });
-  (function tick() {
+
+  function land(face) {
+    const f = FACES[face];
+    let text = `Landed on ${f.letter} ${f.name} (${f.word}, "${f.meaning}"). `;
+    if (game.winner) text += 'The game is over: press New game to play again.';
+    else {
+      text += play(game, face);
+      if (game.winner) { text += ` 🏆 ${game.winner} wins!`; geltShower(60); [523, 659, 784, 1047].forEach((hz, i) => setTimeout(() => chime(hz), i * 150)); }
+      else if (face === 1) { geltShower(25); chime(784); chime(1047); }
+      else chime(face === 3 ? 330 : 523);
+    }
+    result.textContent = text;
+    render();
+  }
+
+  (function tick(t) {
     if (!dragging && spinning) {
-      if (Math.abs(vel) > 0.5) { angle += vel; vel *= 0.98; }
+      if (Math.abs(vel) > 0.5) { angle += vel; vel *= 0.985; }
       else {
         // Slow enough: ease onto the next face in the direction it was turning.
         if (target === null) target = (vel >= 0 ? Math.ceil : Math.floor)(angle / 90) * 90;
@@ -103,15 +236,20 @@
         if (Math.abs(target - angle) < 0.3) {
           angle = target; spinning = false;
           // Face n sits at rotateY(n*90), so the front one is n = -angle/90 (mod 4).
-          result.textContent = 'Landed on ' + faces[((-target / 90) % 4 + 4) % 4];
+          land(((-target / 90) % 4 + 4) % 4);
         }
       }
-      show();
     }
+    // Wobble more as it slows down, like a real dreidel.
+    const wantTilt = spinning && !dragging && !calm ? Math.sin(angle / 25) * Math.max(0, 10 - Math.abs(vel) / 2) : 0;
+    tilt += (wantTilt - tilt) * 0.1;
+    dBody.style.transform = `rotateY(${angle}deg)`;
+    dreidel.style.transform = `rotate(${tilt}deg)`;
+    drawSparkles(t || 0);
     requestAnimationFrame(tick);
   })();
 
-  // 8 candles + the taller shamash in the middle (index 4).
+  // ---- Menorah: 8 candles + the taller shamash in the middle (index 4) ----
   const menorah = document.querySelector('.menorah');
   const candles = [];
   for (let i = 0; i < 9; i++) {
@@ -123,11 +261,13 @@
   const shamash = candles[4];
   // Candles are placed right to left, so night 1 is the rightmost (index 8).
   const nights = [8, 7, 6, 5, 3, 2, 1, 0];
+  const scale = [523, 587, 659, 698, 784, 880, 988, 1047]; // C major, one note per night
   let night = 0;
   const btn = document.getElementById('light'), status = document.getElementById('status');
   btn.onclick = () => {
     if (!shamash.classList.contains('lit')) {
       shamash.classList.add('lit');
+      chime(440);
       btn.textContent = 'Light night 1';
       return;
     }
@@ -141,6 +281,8 @@
     // Each night lights that many candles (the newest one first, from left).
     night++;
     nights.forEach((idx, n) => candles[idx].classList.toggle('lit', n < night));
+    chime(scale[night - 1]);
+    if (night === 8) geltShower(50);
     status.textContent = night === 8 ? 'All eight nights lit! Chag sameach! 🎉' : `Night ${night} of 8`;
     btn.textContent = night === 8 ? 'Start over' : `Light night ${night + 1}`;
   };
