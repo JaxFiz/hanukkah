@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Happy Hanukkah, Xavier, Kane &amp; Jacob!</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; text-align: center;
+         font-family: Georgia, serif; color: #f5f0e1;
+         /* yahu.jpg sits next to this file; if it's missing only the gradients show */
+         background: linear-gradient(rgba(10,22,51,.7), rgba(10,22,51,.7)), url(yahu.jpg) center / cover fixed,
+                     radial-gradient(#1c3d8f, #0a1633); }
+  h1 { font-size: clamp(2rem, 6vw, 3.5rem); margin: .2em 0; color: #ffd75e; }
+  .he { font-size: 2rem; direction: rtl; }
+  .menorah { display: flex; justify-content: center; align-items: flex-end; gap: 12px; margin: 2rem 0 0; }
+  .candle { width: 16px; height: 70px; background: #e8eefc; border-radius: 3px; position: relative; }
+  .candle.shamash { height: 105px; }
+  .candle.lit::before { content: ""; position: absolute; left: 50%; top: -26px; width: 14px; height: 24px;
+         transform: translateX(-50%); border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+         background: radial-gradient(circle at 50% 70%, #fff6b0, #ffb300 60%, #ff6a00);
+         animation: flicker .15s infinite alternate; }
+  @keyframes flicker { to { transform: translateX(-50%) scale(1.08, .94); } }
+  .base { width: 300px; height: 12px; margin: 0 auto 1.5rem; background: #ffd75e; border-radius: 6px; }
+  button { font: inherit; font-size: 1.1rem; padding: .6em 1.4em; border: 0; border-radius: 999px;
+           background: #ffd75e; color: #0a1633; cursor: pointer; }
+  .dreidel { display: flex; flex-direction: column; align-items: center; margin: 1.5rem auto 0; perspective: 400px;
+             width: max-content; padding: 0 30px; cursor: grab; touch-action: none; user-select: none; }
+  .dreidel:active { cursor: grabbing; }
+  .hint { font-size: .9rem; opacity: .8; margin: .3rem 0 0; }
+  .credit { position: fixed; bottom: 4px; right: 8px; font-size: .7rem; opacity: .6; margin: 0; }
+  .credit a { color: inherit; }
+  .dreidel .handle { width: 10px; height: 22px; background: #c9a227; border-radius: 3px; }
+  .dreidel .body { width: 60px; height: 60px; position: relative; transform-style: preserve-3d; }
+  .dreidel .body span { position: absolute; inset: 0; box-sizing: border-box; display: grid; place-items: center;
+         font-size: 2rem; color: #0a1633; background: #ffd75e; border: 2px solid #c9a227; backface-visibility: hidden; }
+  .dreidel .body span:nth-child(1) { transform: rotateY(0deg) translateZ(30px); }
+  .dreidel .body span:nth-child(2) { transform: rotateY(90deg) translateZ(30px); }
+  .dreidel .body span:nth-child(3) { transform: rotateY(180deg) translateZ(30px); }
+  .dreidel .body span:nth-child(4) { transform: rotateY(270deg) translateZ(30px); }
+  .dreidel .tip { width: 0; height: 0; border: 30px solid transparent; border-top-color: #c9a227; border-bottom: 0; }
+  @media (prefers-reduced-motion: reduce) { .candle.lit::before { animation: none; } }
+  .sig { margin-top: 1.5rem; font-style: italic; font-size: 1.3rem; }
+</style>
+</head>
+<body>
+<main>
+  <div class="he" lang="he">חנוכה שמח</div>
+  <h1>Happy Hanukkah,<br>Xavier, Kane &amp; Jacob!</h1>
+  <p>Eight nights of light, latkes and sufganiyot. 🕎</p>
+  <!-- Israeli dreidel: פ = "a great miracle happened here" -->
+  <div class="dreidel" id="dreidel" role="button" tabindex="0" aria-label="Spin the dreidel"><div class="handle"></div>
+    <div class="body" lang="he"><span>נ</span><span>ג</span><span>ה</span><span>פ</span></div><div class="tip"></div></div>
+  <p class="hint">Drag the dreidel sideways to spin it</p>
+  <p id="dreidel-result" aria-live="polite"></p>
+  <div class="menorah" aria-hidden="true"></div>
+  <div class="base" aria-hidden="true"></div>
+  <button id="light">Light the shamash</button>
+  <p id="status" aria-live="polite"></p>
+  <p class="sig">With love, from the Big Yahu :D</p>
+</main>
+<p class="credit">Photo: Avi Ohayon, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, via Wikimedia Commons</p>
+<script>
+  // Dreidel: drag to turn it, let go to fling it; it slows down by friction.
+  const dreidel = document.getElementById('dreidel'), dBody = dreidel.querySelector('.body');
+  let angle = 0, vel = 0, lastX = 0, lastT = 0, dragging = false, spinning = false, target = null;
+  // Same order as the faces in the HTML. Together the letters stand for "Nes Gadol Haya Po":
+  // "a great miracle happened here".
+  const faces = [
+    'נ Nun (Nes, "miracle"): nothing happens, you get nothing.',
+    'ג Gimel (Gadol, "great"): you take the whole pot!',
+    'ה Hey (Haya, "happened"): you take half the pot.',
+    'פ Pe (Po, "here"): you put one into the pot.',
+  ];
+  const result = document.getElementById('dreidel-result');
+  const show = () => { dBody.style.transform = `rotateY(${angle}deg)`; };
+  dreidel.addEventListener('pointerdown', e => {
+    dragging = true; spinning = true; target = null; result.textContent = ''; vel = 0; lastX = e.clientX; lastT = e.timeStamp;
+    dreidel.setPointerCapture(e.pointerId);
+  });
+  dreidel.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX, dt = Math.max(e.timeStamp - lastT, 1);
+    angle += dx * 2; vel = dx * 2 / dt * 16; // deg per ~60fps frame
+    lastX = e.clientX; lastT = e.timeStamp; show();
+  });
+  const release = e => {
+    dragging = false;
+    if (e.timeStamp - lastT > 100) vel = 0; // held still before letting go: no fling
+  };
+  dreidel.addEventListener('pointerup', release);
+  dreidel.addEventListener('pointercancel', release);
+  dreidel.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); vel += 30; spinning = true; target = null; result.textContent = ''; }
+  });
+  (function tick() {
+    if (!dragging && spinning) {
+      if (Math.abs(vel) > 0.5) { angle += vel; vel *= 0.98; }
+      else {
+        // Slow enough: ease onto the next face in the direction it was turning.
+        if (target === null) target = (vel >= 0 ? Math.ceil : Math.floor)(angle / 90) * 90;
+        vel = 0;
+        angle += (target - angle) * 0.15;
+        if (Math.abs(target - angle) < 0.3) {
+          angle = target; spinning = false;
+          // Face n sits at rotateY(n*90), so the front one is n = -angle/90 (mod 4).
+          result.textContent = 'Landed on ' + faces[((-target / 90) % 4 + 4) % 4];
+        }
+      }
+      show();
+    }
+    requestAnimationFrame(tick);
+  })();
+
+  // 8 candles + the taller shamash in the middle (index 4).
+  const menorah = document.querySelector('.menorah');
+  const candles = [];
+  for (let i = 0; i < 9; i++) {
+    const c = document.createElement('div');
+    c.className = 'candle' + (i === 4 ? ' shamash' : '');
+    menorah.append(c);
+    candles.push(c);
+  }
+  const shamash = candles[4];
+  // Candles are placed right to left, so night 1 is the rightmost (index 8).
+  const nights = [8, 7, 6, 5, 3, 2, 1, 0];
+  let night = 0;
+  const btn = document.getElementById('light'), status = document.getElementById('status');
+  btn.onclick = () => {
+    if (!shamash.classList.contains('lit')) {
+      shamash.classList.add('lit');
+      btn.textContent = 'Light night 1';
+      return;
+    }
+    if (night === 8) { // reset after the 8th night
+      candles.forEach(c => c.classList.remove('lit'));
+      night = 0;
+      btn.textContent = 'Light the shamash';
+      status.textContent = '';
+      return;
+    }
+    // Each night lights that many candles (the newest one first, from left).
+    night++;
+    nights.forEach((idx, n) => candles[idx].classList.toggle('lit', n < night));
+    status.textContent = night === 8 ? 'All eight nights lit! Chag sameach! 🎉' : `Night ${night} of 8`;
+    btn.textContent = night === 8 ? 'Start over' : `Light night ${night + 1}`;
+  };
+</script>
+</body>
+</html>
