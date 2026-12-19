@@ -256,6 +256,11 @@
   .credit a { color: inherit; }
   @media (prefers-reduced-motion: reduce) { .candle.lit::before { animation: none; } html { scroll-behavior: auto; } }
 </style>
+<script>
+  // Always open at the top on reload (mobile browsers otherwise jump back to an old spot while the photo and fonts load)
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  if (!location.hash) addEventListener('pageshow', () => scrollTo(0, 0));
+</script>
 </head>
 <body>
 <canvas id="sparkles" aria-hidden="true"></canvas>
