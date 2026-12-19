@@ -42,6 +42,7 @@
              background: rgba(10,20,52,.62); backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%);
              border: 1px solid rgba(255,255,255,.1); box-shadow: 0 12px 40px -16px rgba(0,0,0,.7); }
   .brand { display: flex; align-items: center; gap: .6rem; color: var(--ink); text-decoration: none; white-space: nowrap; padding: .3rem .5rem .3rem .2rem; border-radius: 999px; }
+  .logo img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
   .brand:hover .logo { transform: rotate(-8deg) scale(1.05); }
   .logo { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font: 700 .78rem var(--sans); letter-spacing: .02em;
           color: var(--navy); background: conic-gradient(from 200deg, #7fd3ff, #4f8bff, var(--gold), #7fd3ff); transition: transform .25s;
@@ -263,7 +264,7 @@
   <div class="wrap">
     <div class="bar">
       <a class="brand" href="https://liquidcooledcrusaders.com" title="Back to Liquid Cooled Crusaders">
-        <span class="logo" aria-hidden="true">LCC</span>
+        <span class="logo" aria-hidden="true"><picture><source srcset="/lcc-logo.webp" type="image/webp"><img src="/lcc-logo.png" alt="" width="38" height="38"></picture></span>
         <span class="brand-text"><b>Liquid Cooled Crusaders</b><small>🕎 <span>Hanukkah</span></small></span>
       </a>
       <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="navlinks">☰</button>
