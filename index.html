@@ -4,26 +4,91 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Happy Hanukkah, all the Liquid Cooled Crusaders!</title>
+<meta name="description" content="Eight nights of light, latkes and sufganiyot: spin the dreidel, light the menorah and play Hanukkah games with the Liquid Cooled Crusaders.">
+<meta name="theme-color" content="#081230">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🕎</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&family=Frank+Ruhl+Libre:wght@500;700&display=swap" rel="stylesheet">
 <style>
-  :root { --gold: #ffd75e; --deep-gold: #c9a227; --navy: #0a1633; }
-  html { touch-action: manipulation; } /* no double-tap zoom on fast taps; pinch zoom still works */
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center; text-align: center;
-         font-family: Georgia, serif; color: #f5f0e1;
-         /* yahu.jpg sits next to this file; if it's missing only the gradients show */
-         background: linear-gradient(rgba(10,22,51,.55), rgba(10,22,51,.8)), url(yahu.jpg) center 15% / cover fixed,
-                     radial-gradient(#1c3d8f, var(--navy)); }
-  #sparkles { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
-  main { max-width: 860px; margin: 2rem 1rem; padding: 2rem 1.5rem; border-radius: 24px;
-         background: rgba(10,22,51,.55); backdrop-filter: blur(6px); box-shadow: 0 10px 40px rgba(0,0,0,.5); }
-  h1 { font-size: clamp(2rem, 6vw, 3.5rem); margin: .2em 0; color: var(--gold); text-shadow: 0 0 18px rgba(255,180,0,.5); }
-  h2 { color: var(--gold); font-size: 1.3rem; margin: 0 0 .5rem; }
-  .he { font-size: 2rem; direction: rtl; }
-  .play { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin-top: 1.5rem; }
-  .play section { display: flex; flex-direction: column; align-items: center; }
+  :root {
+    --gold: #ffd166; --deep-gold: #c9a227; --navy: #081230; --navy-2: #0d1b45;
+    --ink: #eef1f8; --muted: #a9b3cf; --line: rgba(255,255,255,.09); --card: rgba(255,255,255,.035);
+    --radius: 20px; --display: 'Fraunces', Georgia, serif; --sans: 'Inter', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { touch-action: manipulation; scroll-behavior: smooth; } /* no double-tap zoom on fast taps; pinch zoom still works */
+  body { margin: 0; font-family: var(--sans); color: var(--ink); line-height: 1.55; -webkit-font-smoothing: antialiased;
+         background: radial-gradient(1200px 600px at 80% -10%, #16307a55, transparent), var(--navy); }
+  #sparkles { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  .wrap { width: min(1120px, 100% - 2.5rem); margin-inline: auto; }
+  a { color: var(--gold); }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+  /* Nav */
+  nav { position: sticky; top: 0; z-index: 20; backdrop-filter: blur(14px); background: rgba(8,18,48,.6);
+        border-bottom: 1px solid var(--line); }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; gap: 1rem; }
+  .brand { font-family: var(--display); font-weight: 700; color: var(--ink); text-decoration: none; letter-spacing: -.01em; white-space: nowrap; }
+  .brand span { color: var(--gold); }
+  nav ul { display: flex; gap: 1.6rem; list-style: none; margin: 0; padding: 0; font-size: .9rem; }
+  nav ul a { color: var(--muted); text-decoration: none; transition: color .2s; }
+  nav ul a:hover { color: var(--gold); }
+  @media (max-width: 720px) { nav ul { display: none; } }
+
+  /* Hero */
+  .hero { position: relative; z-index: 1; min-height: calc(100vh - 60px); display: grid; place-items: center; text-align: center;
+          padding: 4rem 0 5rem; overflow: hidden;
+          /* yahu.jpg sits next to this file; if it's missing only the gradients show */
+          background: linear-gradient(180deg, rgba(8,18,48,.55) 0%, rgba(8,18,48,.75) 60%, var(--navy) 100%), url(yahu.jpg) center 15% / cover; }
+  .he { font-family: 'Frank Ruhl Libre', serif; font-size: clamp(1.6rem, 4vw, 2.2rem); direction: rtl; color: var(--gold); margin: 0 0 .5rem; }
+  .eyebrow { display: inline-block; font-size: .75rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase;
+             color: var(--gold); padding: .35em .9em; border: 1px solid rgba(255,209,102,.35); border-radius: 999px; margin-bottom: 1.2rem;
+             background: rgba(255,209,102,.06); }
+  h1 { font-family: var(--display); font-weight: 700; font-size: clamp(2.4rem, 7vw, 5rem); line-height: 1.02; letter-spacing: -.025em; margin: 0; }
+  h1 em { font-style: normal; background: linear-gradient(100deg, #fff1c2, var(--gold) 40%, #f0a830); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lede { font-size: clamp(1.05rem, 2vw, 1.25rem); color: var(--muted); max-width: 34ch; margin: 1.2rem auto 0; }
+  .cta { display: flex; gap: .8rem; justify-content: center; flex-wrap: wrap; margin-top: 2rem; }
+
+  /* Buttons */
+  button, .btn { font: 600 1rem var(--sans); padding: .8em 1.6em; border: 0; border-radius: 999px; cursor: pointer;
+                 background: var(--gold); color: var(--navy); text-decoration: none; display: inline-block;
+                 box-shadow: 0 6px 24px -8px rgba(255,209,102,.6); transition: transform .15s, box-shadow .15s, background .15s; }
+  button:hover:not(:disabled), .btn:hover { transform: translateY(-1px); box-shadow: 0 10px 30px -8px rgba(255,209,102,.7); }
+  .btn.ghost { background: rgba(8,18,48,.35); color: var(--ink); border: 1px solid rgba(255,255,255,.25); box-shadow: none; padding: calc(.8em - 1px) 1.6em; }
+  button.small { font-size: .88rem; padding: .55em 1.2em; background: transparent; color: var(--ink);
+                 border: 1px solid rgba(255,255,255,.2); box-shadow: none; }
+  button.small:hover:not(:disabled), .btn.ghost:hover { border-color: var(--gold); color: var(--gold); box-shadow: none; }
+
+  /* Countdown */
+  .countdown { margin: 2.5rem auto 0; max-width: 560px; }
+  #cd-title { color: var(--muted); font-size: .95rem; }
+  #cd-title b { color: var(--gold); }
+  .countdown .clock { display: grid; grid-template-columns: repeat(4, 1fr); gap: .7rem; margin-top: .9rem; }
+  .countdown .clock:empty { display: none; }
+  .countdown .clock div { padding: .9rem .3rem; border-radius: 14px; background: rgba(8,18,48,.55); border: 1px solid var(--line); backdrop-filter: blur(8px); }
+  .countdown .clock b { display: block; font-family: var(--display); font-size: clamp(1.6rem, 5vw, 2.4rem); line-height: 1.1;
+                        color: var(--ink); font-variant-numeric: tabular-nums; }
+  .countdown .clock small { font-size: .68rem; color: var(--muted); text-transform: uppercase; letter-spacing: .14em; }
+  .countdown button { margin-top: 1rem; }
+
+  /* Sections & cards */
+  section.block { position: relative; z-index: 1; padding: 5rem 0 1rem; scroll-margin-top: 60px; }
+  .head { text-align: center; margin-bottom: 2.5rem; }
+  .head h2 { font-family: var(--display); font-size: clamp(1.8rem, 4vw, 2.6rem); letter-spacing: -.02em; margin: 0 0 .4rem; }
+  .head p { color: var(--muted); margin: 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 1.5rem; }
+  .card { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 2rem 1.5rem;
+          border-radius: var(--radius); background: var(--card); border: 1px solid var(--line);
+          box-shadow: 0 1px 0 rgba(255,255,255,.05) inset, 0 30px 60px -30px rgba(0,0,0,.6); }
+  .card .tag { font-size: .72rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); margin-bottom: .4rem; }
+  .card h3 { font-family: var(--display); font-size: 1.6rem; letter-spacing: -.01em; margin: 0 0 1rem; }
+  .hint { font-size: .85rem; color: var(--muted); margin: .7rem 0 0; }
 
   /* Menorah */
-  .menorah { display: flex; justify-content: center; align-items: flex-end; gap: 12px; margin: 2.5rem 0 0; }
-  .candle { width: 16px; height: 70px; background: #e8eefc; border-radius: 3px; position: relative; }
+  .menorah { display: flex; justify-content: center; align-items: flex-end; gap: 12px; margin: 3rem 0 0; }
+  .candle { width: 16px; height: 70px; background: linear-gradient(90deg, #dfe6f7, #fff 50%, #cfd8ee); border-radius: 3px; position: relative; }
   .candle.shamash { height: 105px; }
   .candle.lit { box-shadow: 0 -30px 30px -10px rgba(255,190,0,.6); }
   .candle.lit::before { content: ""; position: absolute; left: 50%; top: -26px; width: 14px; height: 24px;
@@ -31,135 +96,174 @@
          background: radial-gradient(circle at 50% 70%, #fff6b0, #ffb300 60%, #ff6a00);
          animation: flicker .15s infinite alternate; }
   @keyframes flicker { to { transform: translateX(-50%) scale(1.08, .94); } }
-  .base { width: 260px; height: 12px; margin: 0 auto 1.5rem; background: var(--gold); border-radius: 6px; }
-  button { font: inherit; font-size: 1.1rem; padding: .6em 1.4em; border: 0; border-radius: 999px;
-           background: var(--gold); color: var(--navy); cursor: pointer; }
-  button.small { font-size: .9rem; padding: .4em 1em; background: transparent; color: var(--gold); border: 1px solid var(--gold); }
+  .base { width: 260px; height: 12px; margin: 0 auto 1.5rem; background: linear-gradient(90deg, var(--deep-gold), var(--gold), var(--deep-gold)); border-radius: 6px; }
+  #status { min-height: 1.5em; color: var(--muted); margin: .8rem 0 0; }
 
   /* Dreidel */
-  .dreidel { display: flex; flex-direction: column; align-items: center; perspective: 500px;
+  .dreidel { display: flex; flex-direction: column; align-items: center; perspective: 500px; margin: 1rem 0 0;
              padding: 0 40px; cursor: grab; touch-action: none; user-select: none; transform-origin: 50% 100%; }
   .dreidel:active { cursor: grabbing; }
   .dreidel .handle { width: 12px; height: 28px; background: var(--deep-gold); border-radius: 4px; }
   .dreidel .body { width: 80px; height: 80px; position: relative; transform-style: preserve-3d; }
-  .dreidel .body span { position: absolute; inset: 0; box-sizing: border-box; display: grid; place-items: center;
-         font-size: 2.6rem; color: var(--navy); background: linear-gradient(135deg, #ffe58a, var(--gold) 50%, #e0b53a);
+  .dreidel .body span { position: absolute; inset: 0; display: grid; place-items: center; font-family: 'Frank Ruhl Libre', serif;
+         font-size: 2.6rem; font-weight: 700; color: var(--navy); background: linear-gradient(135deg, #ffe58a, var(--gold) 50%, #e0b53a);
          border: 2px solid var(--deep-gold); backface-visibility: hidden; }
   .dreidel .body span:nth-child(1) { transform: rotateY(0deg) translateZ(40px); }
   .dreidel .body span:nth-child(2) { transform: rotateY(90deg) translateZ(40px); }
   .dreidel .body span:nth-child(3) { transform: rotateY(180deg) translateZ(40px); }
   .dreidel .body span:nth-child(4) { transform: rotateY(270deg) translateZ(40px); }
   .dreidel .tip { width: 0; height: 0; border: 40px solid transparent; border-top-color: var(--deep-gold); border-bottom: 0; }
-  .hint { font-size: .9rem; opacity: .8; margin: .5rem 0 0; }
-  #dreidel-result { min-height: 3em; margin: .5rem 0; }
-  .players { list-style: none; padding: 0; margin: .5rem 0; display: flex; gap: .5rem; flex-wrap: wrap; justify-content: center; }
-  .players li { padding: .4em .8em; border-radius: 12px; border: 1px solid rgba(255,215,94,.4); min-width: 4.5em; }
-  .players li b { display: block; font-size: 1.3rem; color: var(--gold); }
-  .players li.turn { background: var(--gold); color: var(--navy); }
+  #dreidel-result { min-height: 3em; margin: .6rem 0; max-width: 36ch; }
+  .players { list-style: none; padding: 0; margin: 0 0 .7rem; display: flex; gap: .5rem; flex-wrap: wrap; justify-content: center; }
+  .players li { padding: .45em .9em; border-radius: 12px; border: 1px solid var(--line); background: rgba(255,255,255,.03);
+                min-width: 5em; font-size: .9rem; transition: background .2s; }
+  .players li b { display: block; font-family: var(--display); font-size: 1.4rem; color: var(--gold); }
+  .players li.turn { background: var(--gold); color: var(--navy); border-color: var(--gold); }
   .players li.turn b { color: var(--navy); }
   .players li.out { opacity: .4; text-decoration: line-through; }
-  .pot { margin: 0 0 .5rem; }
+  .pot { margin: 0; color: var(--muted); font-size: .95rem; }
 
   /* Falling gelt */
-  .gelt { position: fixed; top: -3rem; font-size: 2rem; pointer-events: none; z-index: 10;
-          animation: fall linear forwards; }
+  .gelt { position: fixed; top: -3rem; font-size: 2rem; pointer-events: none; z-index: 30; animation: fall linear forwards; }
   @keyframes fall { to { transform: translateY(calc(100vh + 6rem)) rotate(720deg); } }
-
-  /* Countdown banner */
-  .countdown { margin: 1rem auto 0; padding: .8rem 1rem; border-radius: 16px; max-width: 520px;
-               border: 1px solid rgba(255,215,94,.4); background: rgba(255,215,94,.08); }
-  .countdown .clock { display: flex; justify-content: center; gap: .8rem; margin: .4rem 0 0; }
-  .countdown .clock div { min-width: 3.2em; }
-  .countdown .clock b { display: block; font-size: 1.8rem; color: var(--gold); font-variant-numeric: tabular-nums; }
-  .countdown .clock small { font-size: .75rem; opacity: .8; text-transform: uppercase; letter-spacing: .05em; }
-  .countdown button { margin-top: .6rem; }
 
   /* Sufganiyah catch */
   #catch { width: 300px; max-width: 100%; aspect-ratio: 300 / 360; border-radius: 16px; touch-action: none;
-           background: linear-gradient(#13285e, #0a1633); border: 1px solid rgba(255,215,94,.4); cursor: none; }
-  .scoreline { display: flex; gap: 1.2rem; justify-content: center; margin: 0 0 .5rem; }
-  .scoreline b { color: var(--gold); }
+           background: linear-gradient(#13285e, #0a1633); border: 1px solid var(--line); cursor: none; }
+  .scoreline { display: flex; gap: 1.4rem; justify-content: center; margin: 0 0 .8rem; font-size: .9rem; color: var(--muted); }
+  .scoreline b { color: var(--gold); font-weight: 600; }
+  #c-start { margin-top: .9rem; }
 
   /* Trivia */
-  .quiz { width: 100%; max-width: 340px; }
-  .quiz .q { min-height: 3em; font-size: 1.05rem; }
-  .quiz .choices { display: grid; gap: .5rem; }
-  .quiz .choices button { font-size: .95rem; padding: .5em 1em; background: transparent; color: #f5f0e1;
-                          border: 1px solid rgba(255,215,94,.5); }
-  .quiz .choices button:hover:not(:disabled) { background: rgba(255,215,94,.15); }
-  .quiz .choices button.right { background: #2e8b57; border-color: #2e8b57; color: #fff; }
-  .quiz .choices button.wrong { background: #a33; border-color: #a33; color: #fff; }
-  .quiz .fact { min-height: 2.5em; font-size: .9rem; opacity: .9; font-style: italic; }
-  .mini { display: flex; justify-content: center; gap: 6px; align-items: flex-end; margin: .3rem 0 .6rem; height: 40px; }
-  .mini i { width: 8px; height: 26px; background: #e8eefc; border-radius: 2px; position: relative; opacity: .5; }
+  .quiz { width: 100%; max-width: 380px; }
+  .quiz .q { min-height: 3em; font-size: 1.05rem; font-weight: 500; }
+  .quiz .choices { display: grid; gap: .55rem; }
+  .quiz .choices button { font-weight: 500; font-size: .95rem; padding: .75em 1em; background: rgba(255,255,255,.03); color: var(--ink);
+                          border: 1px solid rgba(255,255,255,.14); border-radius: 12px; box-shadow: none; text-align: left; }
+  .quiz .choices button:hover:not(:disabled) { border-color: var(--gold); background: rgba(255,209,102,.08); }
+  .quiz .choices button:disabled { cursor: default; }
+  .quiz .choices button.right { background: #1f7a4d; border-color: #2ea56a; color: #fff; }
+  .quiz .choices button.wrong { background: #8f2d2d; border-color: #c24848; color: #fff; }
+  .quiz .fact { min-height: 2.5em; font-size: .9rem; color: var(--muted); }
+  .mini { display: flex; justify-content: center; gap: 7px; align-items: flex-end; margin: .5rem 0 1rem; height: 40px; }
+  .mini i { width: 8px; height: 26px; background: #e8eefc; border-radius: 2px; position: relative; opacity: .35; transition: opacity .3s; }
   .mini i.lit { opacity: 1; }
   .mini i.lit::before { content: ""; position: absolute; left: 50%; top: -12px; width: 8px; height: 11px;
          transform: translateX(-50%); border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
          background: radial-gradient(circle at 50% 70%, #fff6b0, #ffb300 60%, #ff6a00); }
 
-  .sig { margin-top: 1.5rem; font-style: italic; font-size: 1.3rem; }
-  .credit { position: fixed; bottom: 4px; right: 8px; font-size: .7rem; opacity: .6; margin: 0; }
+  /* Footer */
+  footer { position: relative; z-index: 1; text-align: center; padding: 5rem 0 2.5rem; }
+  .sig { font-family: var(--display); font-style: italic; font-size: clamp(1.3rem, 3vw, 1.7rem); margin: 0 0 2.5rem; }
+  .credit { font-size: .75rem; color: var(--muted); margin: 0; padding-top: 1.5rem; border-top: 1px solid var(--line); }
   .credit a { color: inherit; }
-  @media (prefers-reduced-motion: reduce) { .candle.lit::before { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .candle.lit::before { animation: none; } html { scroll-behavior: auto; } }
 </style>
 </head>
 <body>
 <canvas id="sparkles" aria-hidden="true"></canvas>
-<main>
-  <div class="he" lang="he">חנוכה שמח</div>
-  <h1>Happy Hanukkah,<br>all the Liquid Cooled Crusaders!</h1>
-  <p>Eight nights of light, latkes and sufganiyot. 🕎</p>
 
-  <section class="countdown" aria-label="Hanukkah countdown" id="countdown" aria-live="polite">
-    <div id="cd-title"></div>
-    <div class="clock" id="cd-clock"></div>
-    <button class="small" id="cd-light" hidden>Light tonight's candles</button>
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top">🕎 Liquid Cooled <span>Crusaders</span></a>
+    <ul>
+      <li><a href="#celebrate">Celebrate</a></li>
+      <li><a href="#games">Games</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <p class="he" lang="he">חנוכה שמח</p>
+    <span class="eyebrow">Festival of Lights</span>
+    <h1>Happy Hanukkah,<br><em>all the Liquid Cooled Crusaders!</em></h1>
+    <p class="lede">Eight nights of light, latkes and sufganiyot.</p>
+
+    <div class="countdown" aria-label="Hanukkah countdown" id="countdown" aria-live="polite">
+      <div id="cd-title"></div>
+      <div class="clock" id="cd-clock"></div>
+      <button class="small" id="cd-light" hidden>Light tonight's candles</button>
+    </div>
+
+    <div class="cta">
+      <a class="btn" href="#celebrate">Spin the dreidel</a>
+      <a class="btn ghost" href="#games">Play games</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="block" id="celebrate">
+    <div class="wrap">
+      <div class="head">
+        <h2>Celebrate</h2>
+        <p>Spin for gelt, then light the candles night by night.</p>
+      </div>
+      <div class="grid">
+        <article class="card" aria-label="Dreidel game">
+          <div class="tag">Game · 3 players</div>
+          <h3>Dreidel for gelt</h3>
+          <ul class="players" id="players"></ul>
+          <p class="pot" id="pot"></p>
+          <!-- Israeli dreidel: נ ג ה פ = "Nes Gadol Haya Po", "a great miracle happened here" -->
+          <div class="dreidel" id="dreidel" role="button" tabindex="0" aria-label="Spin the dreidel"><div class="handle"></div>
+            <div class="body" lang="he"><span>נ</span><span>ג</span><span>ה</span><span>פ</span></div><div class="tip"></div></div>
+          <p class="hint">Flick the dreidel sideways (or press Space) to spin</p>
+          <p id="dreidel-result" aria-live="polite"></p>
+          <button class="small" id="new-game">New game</button>
+        </article>
+
+        <article class="card" aria-label="Menorah">
+          <div class="tag">Tradition</div>
+          <h3>Light the menorah</h3>
+          <div class="menorah" aria-hidden="true"></div>
+          <div class="base" aria-hidden="true"></div>
+          <button id="light">Light the shamash</button>
+          <p id="status" aria-live="polite"></p>
+        </article>
+      </div>
+    </div>
   </section>
 
-  <div class="play">
-    <section aria-label="Dreidel game">
-      <h2>Dreidel for gelt</h2>
-      <ul class="players" id="players"></ul>
-      <p class="pot" id="pot"></p>
-      <!-- Israeli dreidel: נ ג ה פ = "Nes Gadol Haya Po", "a great miracle happened here" -->
-      <div class="dreidel" id="dreidel" role="button" tabindex="0" aria-label="Spin the dreidel"><div class="handle"></div>
-        <div class="body" lang="he"><span>נ</span><span>ג</span><span>ה</span><span>פ</span></div><div class="tip"></div></div>
-      <p class="hint">Flick the dreidel sideways (or press Space) to spin</p>
-      <p id="dreidel-result" aria-live="polite"></p>
-      <button class="small" id="new-game">New game</button>
-    </section>
-
-    <section aria-label="Menorah">
-      <h2>Light the menorah</h2>
-      <div class="menorah" aria-hidden="true"></div>
-      <div class="base" aria-hidden="true"></div>
-      <button id="light">Light the shamash</button>
-      <p id="status" aria-live="polite"></p>
-    </section>
-
-    <section aria-label="Sufganiyah catch game">
-      <h2>Sufganiyah catch</h2>
-      <p class="scoreline"><span>Score <b id="c-score">0</b></span><span>Lives <b id="c-lives">❤️❤️❤️</b></span><span>Best <b id="c-best">0</b></span></p>
-      <canvas id="catch" width="300" height="360" tabindex="0" aria-label="Catch game: move the pan with the mouse, finger or arrow keys"></canvas>
-      <p class="hint">Catch 🍩 and 🥔 latkes, grab 🪙 for +3. Dodge 💧: water and hot oil don't mix!</p>
-      <button class="small" id="c-start">Start</button>
-    </section>
-
-    <section aria-label="Hanukkah trivia">
-      <h2>Trivia: light a candle per answer</h2>
-      <div class="quiz">
-        <div class="mini" id="q-candles" aria-hidden="true"></div>
-        <p class="q" id="q-text"></p>
-        <div class="choices" id="q-choices"></div>
-        <p class="fact" id="q-fact" aria-live="polite"></p>
-        <button class="small" id="q-next" hidden>Next</button>
+  <section class="block" id="games">
+    <div class="wrap">
+      <div class="head">
+        <h2>Games</h2>
+        <p>Fry up a high score, then test your Hanukkah knowledge.</p>
       </div>
-    </section>
-  </div>
+      <div class="grid">
+        <article class="card" aria-label="Sufganiyah catch game">
+          <div class="tag">Arcade</div>
+          <h3>Sufganiyah catch</h3>
+          <p class="scoreline"><span>Score <b id="c-score">0</b></span><span>Lives <b id="c-lives">❤️❤️❤️</b></span><span>Best <b id="c-best">0</b></span></p>
+          <canvas id="catch" width="300" height="360" tabindex="0" aria-label="Catch game: move the pan with the mouse, finger or arrow keys"></canvas>
+          <p class="hint">Catch 🍩 and 🥔 latkes, grab 🪙 for +3. Dodge 💧: water and hot oil don't mix!</p>
+          <button id="c-start">Start</button>
+        </article>
 
-  <p class="sig">With love, from the Big Yahu :D</p>
+        <article class="card" aria-label="Hanukkah trivia">
+          <div class="tag">Trivia · 8 questions</div>
+          <h3>Light a candle per answer</h3>
+          <div class="quiz">
+            <div class="mini" id="q-candles" aria-hidden="true"></div>
+            <p class="q" id="q-text"></p>
+            <div class="choices" id="q-choices"></div>
+            <p class="fact" id="q-fact" aria-live="polite"></p>
+            <button class="small" id="q-next" hidden>Next</button>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
 </main>
-<p class="credit">Photo: Avi Ohayon, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, via Wikimedia Commons</p>
+
+<footer>
+  <div class="wrap">
+    <p class="sig">With love, from the Big Yahu :D</p>
+    <p class="credit">Photo: Avi Ohayon, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, via Wikimedia Commons</p>
+  </div>
+</footer>
 <script>
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -434,9 +538,9 @@
     g2.globalAlpha = 1;
     if (!running) {
       g2.fillStyle = 'rgba(10,22,51,.7)'; g2.fillRect(0, H / 2 - 50, W, 100);
-      g2.fillStyle = '#ffd75e'; g2.font = '22px Georgia';
+      g2.fillStyle = '#ffd75e'; g2.font = '600 20px Fraunces, Georgia';
       g2.fillText(lives === 0 ? `Game over: ${score} points` : 'Press Start', W / 2, H / 2 - 12);
-      g2.font = '14px Georgia'; g2.fillStyle = '#f5f0e1';
+      g2.font = '14px Inter, sans-serif'; g2.fillStyle = '#f5f0e1';
       g2.fillText(lives === 0 && score >= best && score > 0 ? '🏆 New best!' : 'Mouse, finger or ← → keys', W / 2, H / 2 + 18);
     }
   }
@@ -481,6 +585,7 @@
   });
   cc.addEventListener('keyup', e => { if ((e.key === 'ArrowLeft' && keyDir < 0) || (e.key === 'ArrowRight' && keyDir > 0)) keyDir = 0; });
   hud(); drawCatch();
+  document.fonts?.ready.then(() => { if (!running) drawCatch(); });
 
   // ---- Trivia: eight questions, one candle per right answer ----
   const QUESTIONS = [
