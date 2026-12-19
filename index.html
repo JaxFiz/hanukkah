@@ -156,6 +156,16 @@
   .players li.turn b { color: var(--navy); }
   .players li.out { opacity: .4; text-decoration: line-through; }
   .pot { margin: 0; color: var(--muted); font-size: .95rem; }
+  .picker { margin: 0 0 .8rem; text-align: center; }
+  .picker [hidden] { display: none; }
+  .pick-chips { display: flex; gap: .4rem; flex-wrap: wrap; justify-content: center; margin: 0 0 .5rem; }
+  .pick-chips button { font: 600 .85rem var(--sans); padding: .4em .8em; border-radius: 12px; border: 1px solid var(--line);
+                       background: rgba(255,255,255,.03); color: var(--ink); box-shadow: none; min-width: 0; }
+  .pick-chips button:hover:not(:disabled) { border-color: var(--gold); box-shadow: none; }
+  .pick-chips button[aria-pressed="true"] { background: var(--gold); color: var(--navy); border-color: var(--gold); }
+  .pick-note { min-height: 1.2em; margin: 0 0 .5rem; font-size: .8rem; color: var(--muted); }
+  .pick-note.warn { color: var(--gold); }
+  .picker button.small:disabled { opacity: .45; cursor: not-allowed; }
 
   /* Falling gelt */
   .gelt { position: fixed; top: -3rem; font-size: 2rem; pointer-events: none; z-index: 30; animation: fall linear forwards; }
@@ -336,8 +346,16 @@
       </div>
       <div class="grid">
         <article class="card" aria-label="Dreidel game">
-          <div class="tag">Game · 3 players</div>
+          <div class="tag">Game · 2–8 players</div>
           <h3>Dreidel for gelt</h3>
+          <div class="picker" id="picker">
+            <button class="small" id="pick-toggle" aria-expanded="false" aria-controls="pick-panel">Change players</button>
+            <div id="pick-panel" hidden>
+              <div class="pick-chips" id="pick-chips" role="group" aria-label="Choose 2 to 8 players"></div>
+              <p class="pick-note" id="pick-note" aria-live="polite"></p>
+              <button class="small" id="pick-start">Start game</button>
+            </div>
+          </div>
           <ul class="players" id="players"></ul>
           <p class="pot" id="pot"></p>
           <!-- Israeli dreidel: נ ג ה פ = "Nes Gadol Haya Po", "a great miracle happened here" -->
@@ -580,7 +598,49 @@
   }
   // GAME-END
 
-  const NAMES = ['Xavier', 'Kane', 'Jacob'];
+  const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } },
+                  set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+
+  // ---- Player picker: choose 2-8 of the crew, remembered between visits ----
+  const CREW = ['Jeffory', 'Xavier', 'Presley', 'Kane', 'Emile', 'Jax', 'Goop', 'JO', 'Leo', 'Magnus', 'DeROK'];
+  const MIN_P = 2, MAX_P = 8;
+  let NAMES;
+  try { NAMES = JSON.parse(store.get('dreidelLineup')); } catch {}
+  NAMES = Array.isArray(NAMES) ? CREW.filter(n => NAMES.includes(n)) : [];
+  if (NAMES.length < MIN_P || NAMES.length > MAX_P) NAMES = ['Xavier', 'Kane', 'Jax'];
+  const picked = new Set(NAMES);
+  const pickToggle = document.getElementById('pick-toggle'), pickPanel = document.getElementById('pick-panel');
+  const pickChips = document.getElementById('pick-chips'), pickNote = document.getElementById('pick-note');
+  const pickStart = document.getElementById('pick-start');
+  pickChips.innerHTML = CREW.map(n => `<button type="button" data-name="${n}" aria-pressed="false">${n}</button>`).join('');
+  function renderPicker(warn) {
+    for (const b of pickChips.children) b.setAttribute('aria-pressed', picked.has(b.dataset.name));
+    pickStart.disabled = picked.size < MIN_P;
+    pickNote.classList.toggle('warn', !!warn);
+    pickNote.textContent = warn || (picked.size < MIN_P ? `Pick at least ${MIN_P} players.` : `${picked.size} of ${MAX_P} max picked.`);
+  }
+  function showPicker(open) {
+    pickPanel.hidden = !open; pickToggle.hidden = open;
+    pickToggle.setAttribute('aria-expanded', open);
+    if (open) renderPicker();
+  }
+  pickChips.addEventListener('click', e => {
+    const b = e.target.closest('button[data-name]'); if (!b) return;
+    const n = b.dataset.name;
+    if (picked.has(n)) picked.delete(n);
+    else if (picked.size >= MAX_P) return renderPicker(`Max ${MAX_P} players. Unpick someone first.`);
+    else picked.add(n);
+    renderPicker();
+  });
+  pickToggle.onclick = () => showPicker(true);
+  pickStart.onclick = () => {
+    if (picked.size < MIN_P) return;
+    NAMES = CREW.filter(n => picked.has(n));
+    store.set('dreidelLineup', JSON.stringify(NAMES));
+    game = newGame(NAMES); result.textContent = ''; render();
+    showPicker(false); pickToggle.focus();
+  };
+
   let game = newGame(NAMES);
   const playersEl = document.getElementById('players'), potEl = document.getElementById('pot');
   const result = document.getElementById('dreidel-result');
@@ -754,8 +814,6 @@
     { e: '🍩', pts: 1, weight: 4 }, { e: '🥔', pts: 1, weight: 3 },
     { e: '🪙', pts: 3, weight: 1, bonus: true }, { e: '💧', pts: 0, weight: 2, bad: true },
   ];
-  const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } },
-                  set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
   let best = +store.get('catchBest') || 0, score = 0, lives = 3, running = false;
   let panX = W / 2, keyDir = 0, items = [], spawnIn = 0, elapsed = 0, prevT = 0, flash = 0;
   const scoreEl = document.getElementById('c-score'), livesEl = document.getElementById('c-lives');
