@@ -6,7 +6,17 @@
 <title>Happy Hanukkah, all the Liquid Cooled Crusaders!</title>
 <meta name="description" content="Eight nights of light, latkes and sufganiyot: spin the dreidel, light the menorah and play Hanukkah games with the Liquid Cooled Crusaders.">
 <meta name="theme-color" content="#081230">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🕎</text></svg>">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Liquid Cooled Crusaders">
+<meta property="og:title" content="Happy Hanukkah from the Liquid Cooled Crusaders! 🕎">
+<meta property="og:description" content="Spin the dreidel, light the menorah, and top the sufganiyah and trivia leaderboards.">
+<meta property="og:url" content="https://hanukkah.liquidcooledcrusaders.com/">
+<meta property="og:image" content="https://hanukkah.liquidcooledcrusaders.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&family=Frank+Ruhl+Libre:wght@500;700&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
@@ -165,6 +175,7 @@
   .lb li:nth-child(1):not(.muted) { background: rgba(255,209,102,.1); }
   .lb li.mine { outline: 1px solid rgba(255,209,102,.5); }
   .lb .muted { color: var(--muted); }
+  .lb-note { margin: .6rem 0 0; font-size: .78rem; color: var(--muted); }
   #c-start { margin-top: .9rem; }
 
   /* Trivia */
@@ -468,6 +479,15 @@
             <div class="choices" id="q-choices"></div>
             <p class="fact" id="q-fact" aria-live="polite"></p>
             <button class="small" id="q-next" hidden>Next</button>
+          </div>
+          <form class="lb-submit" id="tlb-form" hidden>
+            <input id="tlb-name" maxlength="16" placeholder="Your name" autocomplete="nickname" aria-label="Your name for the trivia leaderboard" required>
+            <button class="small" id="tlb-send">Post score</button>
+          </form>
+          <div class="lb">
+            <h4>🏆 Trivia leaderboard</h4>
+            <ol id="tlb-list"><li class="muted">Loading…</li></ol>
+            <p class="lb-note">100 pts per right answer, plus a speed bonus.</p>
           </div>
         </article>
       </div>
@@ -792,7 +812,7 @@
     if (running) requestAnimationFrame(stepCatch);
   }
   cStart.onclick = () => {
-    lbForm.hidden = true;
+    catchBoard.hide();
     score = 0; lives = 3; items = []; elapsed = 0; spawnIn = 0.5; prevT = 0; flash = 0; running = true;
     cStart.textContent = 'Restart'; cc.focus(); hud(); requestAnimationFrame(stepCatch);
   };
@@ -811,41 +831,50 @@
   const LB_URL = 'https://qdwjcioqppsftvvggxiv.supabase.co/rest/v1/scores';
   const LB_KEY = 'sb_publishable_aReY3fvk7Uq33Y6ns0JdCw_-rkM3FUZ';
   const lbHead = { apikey: LB_KEY, 'Content-Type': 'application/json' };
-  const lbForm = document.getElementById('lb-form'), lbName = document.getElementById('lb-name');
-  const lbSend = document.getElementById('lb-send'), lbList = document.getElementById('lb-list');
-  let pending = 0, lastPosted = null;
-  lbName.value = store.get('lbName') || '';
-  async function loadBoard() {
-    try {
-      const r = await fetch(`${LB_URL}?select=name,score&game=eq.catch&order=score.desc,created_at.asc&limit=10`, { headers: lbHead });
-      if (!r.ok) throw 0;
-      const rows = await r.json();
-      lbList.replaceChildren(...(rows.length ? rows.map(x => {
-        const li = document.createElement('li'), n = document.createElement('span'), b = document.createElement('b');
-        n.textContent = x.name; b.textContent = x.score; li.append(n, b);
-        if (lastPosted && x.name === lastPosted.name && x.score === lastPosted.score) li.className = 'mine';
-        return li;
-      }) : [Object.assign(document.createElement('li'), { className: 'muted', textContent: 'No scores yet. Be the first!' })]));
-    } catch { lbList.innerHTML = '<li class="muted">Leaderboard is offline right now.</li>'; }
+  function makeBoard(game, prefix) {
+    const form = document.getElementById(prefix + '-form'), name = document.getElementById(prefix + '-name');
+    const send = document.getElementById(prefix + '-send'), list = document.getElementById(prefix + '-list');
+    let pending = 0, lastPosted = null;
+    name.value = store.get('lbName') || '';
+    async function load() {
+      try {
+        const r = await fetch(`${LB_URL}?select=name,score&game=eq.${game}&order=score.desc,created_at.asc&limit=10`, { headers: lbHead });
+        if (!r.ok) throw 0;
+        const rows = await r.json();
+        list.replaceChildren(...(rows.length ? rows.map(x => {
+          const li = document.createElement('li'), n = document.createElement('span'), b = document.createElement('b');
+          n.textContent = x.name; b.textContent = x.score; li.append(n, b);
+          if (lastPosted && x.name === lastPosted.name && x.score === lastPosted.score) li.className = 'mine';
+          return li;
+        }) : [Object.assign(document.createElement('li'), { className: 'muted', textContent: 'No scores yet. Be the first!' })]));
+      } catch { list.innerHTML = '<li class="muted">Leaderboard is offline right now.</li>'; }
+    }
+    form.onsubmit = async e => {
+      e.preventDefault();
+      const nm = name.value.trim().slice(0, 16);
+      if (!nm || !pending) return;
+      send.disabled = true; send.textContent = 'Posting…';
+      try {
+        const score = Math.min(pending, 2000);
+        const r = await fetch(LB_URL, { method: 'POST', headers: lbHead, body: JSON.stringify({ game, name: nm, score }) });
+        if (!r.ok) throw 0;
+        store.set('lbName', nm); lastPosted = { name: nm, score }; pending = 0;
+        form.hidden = true; load();
+      } catch { send.disabled = false; send.textContent = 'Try again'; }
+    };
+    load();
+    return {
+      offer(s) {
+        if (s < 1) return;
+        pending = s; send.disabled = false; send.textContent = `Post ${s} pts`; form.hidden = false;
+        name.value = store.get('lbName') || name.value;
+        if (!name.value) name.focus();
+      },
+      hide() { pending = 0; form.hidden = true; },
+    };
   }
-  function offerScore(s) {
-    if (s < 1) return;
-    pending = s; lbSend.disabled = false; lbSend.textContent = `Post ${s} pts`; lbForm.hidden = false;
-    if (!lbName.value) lbName.focus();
-  }
-  lbForm.onsubmit = async e => {
-    e.preventDefault();
-    const name = lbName.value.trim().slice(0, 16);
-    if (!name || !pending) return;
-    lbSend.disabled = true; lbSend.textContent = 'Posting…';
-    try {
-      const r = await fetch(LB_URL, { method: 'POST', headers: lbHead, body: JSON.stringify({ game: 'catch', name, score: Math.min(pending, 2000) }) });
-      if (!r.ok) throw 0;
-      store.set('lbName', name); lastPosted = { name, score: Math.min(pending, 2000) }; pending = 0;
-      lbForm.hidden = true; loadBoard();
-    } catch { lbSend.disabled = false; lbSend.textContent = 'Try again'; }
-  };
-  loadBoard();
+  const catchBoard = makeBoard('catch', 'lb'), triviaBoard = makeBoard('trivia', 'tlb');
+  const offerScore = s => catchBoard.offer(s);
 
   // ---- Trivia: eight questions, one candle per right answer ----
   const QUESTIONS = [
@@ -869,13 +898,14 @@
   const qCandles = document.getElementById('q-candles'), qText = document.getElementById('q-text');
   const qChoices = document.getElementById('q-choices'), qFact = document.getElementById('q-fact');
   const qNext = document.getElementById('q-next');
-  let qi = 0, right = 0;
+  let qi = 0, right = 0, pts = 0, asked = 0;
   qCandles.innerHTML = '<i></i>'.repeat(8);
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   function showQuestion() {
     qFact.textContent = ''; qNext.hidden = true;
     if (qi === QUESTIONS.length) {
-      qText.textContent = right === 8 ? 'Perfect! All eight candles lit! 🕎' : `You lit ${right} of 8 candles.`;
+      qText.textContent = (right === 8 ? 'Perfect! All eight candles lit! 🕎' : `You lit ${right} of 8 candles.`) + ` ${pts} pts.`;
+      triviaBoard.offer(pts);
       qChoices.innerHTML = '';
       if (right === 8) { geltShower(40); [523, 659, 784, 1047].forEach((hz, i) => setTimeout(() => chime(hz), i * 150)); }
       qNext.textContent = 'Play again'; qNext.hidden = false;
@@ -883,6 +913,7 @@
     }
     const [q, choices, fact] = QUESTIONS[qi];
     qText.textContent = `${qi + 1}. ${q}`;
+    asked = performance.now();
     qChoices.innerHTML = '';
     for (const c of shuffle([...choices])) {
       const b = document.createElement('button');
@@ -890,6 +921,8 @@
       b.onclick = () => {
         const ok = c === choices[0];
         for (const x of qChoices.children) { x.disabled = true; if (x.textContent === choices[0]) x.classList.add('right'); }
+        // 100 per right answer, plus up to 50 for answering within 10 seconds
+        if (ok) pts += 100 + Math.round(50 * Math.max(0, 1 - (performance.now() - asked) / 10000));
         if (ok) { qCandles.children[right++].classList.add('lit'); chime(scale[right - 1]); }
         else { b.classList.add('wrong'); chime(220, .4); }
         qFact.textContent = (ok ? 'Yes! ' : 'Not quite. ') + fact;
@@ -900,7 +933,7 @@
   }
   qNext.onclick = () => {
     if (qi === QUESTIONS.length && qNext.textContent === 'Play again') {
-      qi = 0; right = 0; for (const c of qCandles.children) c.classList.remove('lit');
+      qi = 0; right = 0; pts = 0; triviaBoard.hide(); for (const c of qCandles.children) c.classList.remove('lit');
     }
     showQuestion();
   };
