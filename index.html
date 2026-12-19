@@ -26,19 +26,41 @@
   a { color: var(--gold); }
   :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 
-  /* Nav */
-  nav { position: sticky; top: 0; z-index: 20; backdrop-filter: blur(14px); background: rgba(8,18,48,.6);
-        border-bottom: 1px solid var(--line); }
-  nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; gap: 1rem; }
-  .brand { font-family: var(--display); font-weight: 700; color: var(--ink); text-decoration: none; letter-spacing: -.01em; white-space: nowrap; }
-  .brand span { color: var(--gold); }
-  nav ul { display: flex; gap: 1.6rem; list-style: none; margin: 0; padding: 0; font-size: .9rem; }
-  nav ul a { color: var(--muted); text-decoration: none; transition: color .2s; }
-  nav ul a:hover { color: var(--gold); }
-  @media (max-width: 720px) { nav ul { display: none; } }
+  /* Nav: floating glass pill */
+  nav { position: sticky; top: 0; z-index: 40; padding: 12px 0; }
+  nav .bar { display: flex; align-items: center; gap: .6rem; height: 58px; padding: 0 .5rem 0 .6rem; border-radius: 999px;
+             background: rgba(10,20,52,.62); backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%);
+             border: 1px solid rgba(255,255,255,.1); box-shadow: 0 12px 40px -16px rgba(0,0,0,.7); }
+  .brand { display: flex; align-items: center; gap: .6rem; color: var(--ink); text-decoration: none; white-space: nowrap; padding: .3rem .5rem .3rem .2rem; border-radius: 999px; }
+  .brand:hover .logo { transform: rotate(-8deg) scale(1.05); }
+  .logo { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font: 700 .78rem var(--sans); letter-spacing: .02em;
+          color: var(--navy); background: conic-gradient(from 200deg, #7fd3ff, #4f8bff, var(--gold), #7fd3ff); transition: transform .25s;
+          box-shadow: 0 0 0 2px rgba(255,255,255,.12), 0 0 18px rgba(127,211,255,.35); }
+  .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+  .brand-text b { font-family: var(--display); font-weight: 700; font-size: 1rem; }
+  .brand-text small { font-size: .7rem; color: var(--muted); letter-spacing: .04em; }
+  .brand-text small span { color: var(--gold); }
+  .navlinks { display: flex; gap: .15rem; list-style: none; margin: 0 0 0 auto; padding: 0; font-size: .88rem; font-weight: 500; }
+  .navlinks a { display: block; padding: .5em .85em; border-radius: 999px; color: var(--muted); text-decoration: none; transition: color .2s, background .2s; }
+  .navlinks a:hover { color: var(--ink); background: rgba(255,255,255,.06); }
+  .navlinks a.active { color: var(--navy); background: var(--gold); }
+  .nav-cta { font-size: .85rem; padding: .6em 1.1em; white-space: nowrap; box-shadow: none; }
+  .burger { display: none; margin-left: auto; width: 42px; height: 42px; padding: 0; border-radius: 50%; background: rgba(255,255,255,.06);
+            border: 1px solid rgba(255,255,255,.12); box-shadow: none; color: var(--ink); font-size: 1.2rem; }
+  @media (max-width: 1020px) {
+    .burger { display: grid; place-items: center; }
+    nav .nav-cta { display: none; }
+    .navlinks { position: absolute; top: 76px; left: 0; right: 0; margin: 0; flex-direction: column; padding: .6rem; gap: .2rem;
+                border-radius: 22px; background: rgba(10,20,52,.95); backdrop-filter: blur(18px); border: 1px solid rgba(255,255,255,.1);
+                box-shadow: 0 20px 50px -10px rgba(0,0,0,.7); font-size: 1rem; }
+    .navlinks:not(.open) { display: none; }
+    .navlinks a { padding: .8em 1em; border-radius: 14px; }
+    nav .wrap { position: relative; }
+  }
+  @media (max-width: 420px) { .brand-text small { display: none; } }
 
   /* Hero */
-  .hero { position: relative; z-index: 1; min-height: calc(100vh - 60px); display: grid; place-items: center; text-align: center;
+  .hero { position: relative; z-index: 1; min-height: calc(100vh - 82px); margin-top: -82px; padding-top: 82px; display: grid; place-items: center; text-align: center;
           padding: 4rem 0 5rem; overflow: hidden;
           /* yahu.jpg sits next to this file; if it's missing only the gradients show */
           background: linear-gradient(180deg, rgba(8,18,48,.55) 0%, rgba(8,18,48,.75) 60%, var(--navy) 100%), url(yahu.jpg) center 15% / cover; }
@@ -74,7 +96,7 @@
   .countdown button { margin-top: 1rem; }
 
   /* Sections & cards */
-  section.block { position: relative; z-index: 1; padding: 5rem 0 1rem; scroll-margin-top: 60px; }
+  section.block { position: relative; z-index: 1; padding: 5rem 0 1rem; scroll-margin-top: 84px; }
   .head { text-align: center; margin-bottom: 2.5rem; }
   .head h2 { font-family: var(--display); font-size: clamp(1.8rem, 4vw, 2.6rem); letter-spacing: -.02em; margin: 0 0 .4rem; }
   .head p { color: var(--muted); margin: 0; }
@@ -152,9 +174,61 @@
          transform: translateX(-50%); border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
          background: radial-gradient(circle at 50% 70%, #fff6b0, #ffb300 60%, #ff6a00); }
 
+  /* Story timeline */
+  .timeline { list-style: none; margin: 0 auto; padding: 0; max-width: 760px; position: relative; }
+  .timeline::before { content: ""; position: absolute; left: 19px; top: 8px; bottom: 8px; width: 2px;
+                      background: linear-gradient(var(--gold), rgba(255,209,102,.1)); }
+  .timeline li { position: relative; padding: 0 0 2rem 60px; }
+  .timeline li::before { content: attr(data-n); position: absolute; left: 0; top: 0; width: 40px; height: 40px; border-radius: 50%;
+                         display: grid; place-items: center; font: 600 .9rem var(--sans); color: var(--navy); background: var(--gold);
+                         box-shadow: 0 0 0 6px var(--navy), 0 0 24px rgba(255,209,102,.4); }
+  .timeline .when { font-size: .75rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+  .timeline h3 { font-family: var(--display); font-size: 1.35rem; margin: .1rem 0 .3rem; }
+  .timeline p { margin: 0; color: var(--muted); }
+
+  /* Blessings */
+  .blessings { display: grid; gap: 1.2rem; max-width: 820px; margin: 0 auto; }
+  .blessing { padding: 1.8rem 1.6rem; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line); text-align: center; }
+  .blessing .tag { font-size: .72rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+  .blessing .heb { font-family: 'Frank Ruhl Libre', serif; font-size: clamp(1.35rem, 3vw, 1.75rem); line-height: 1.7; direction: rtl; margin: .6rem 0; }
+  .blessing .tr { font-style: italic; margin: 0 0 .4rem; }
+  .blessing .en { color: var(--muted); margin: 0; font-size: .95rem; }
+
+  /* Candle calendar */
+  .nights { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 1rem; }
+  .night { padding: 1.2rem; border-radius: 16px; background: var(--card); border: 1px solid var(--line); }
+  .night.now { border-color: var(--gold); background: rgba(255,209,102,.1); }
+  .night .n { font-size: .72rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+  .night .d { font-family: var(--display); font-size: 1.25rem; margin: .2rem 0 .5rem; }
+  .night .flames { letter-spacing: 2px; font-size: .9rem; min-height: 1.4em; }
+  .night .note { font-size: .8rem; color: var(--muted); margin: .4rem 0 0; }
+
+  /* Traditions */
+  .traditions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 1.2rem; }
+  .trad { padding: 1.6rem; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line); transition: transform .2s, border-color .2s; }
+  .trad:hover { transform: translateY(-3px); border-color: rgba(255,209,102,.35); }
+  .trad .ico { font-size: 1.8rem; width: 54px; height: 54px; display: grid; place-items: center; border-radius: 14px;
+               background: rgba(255,209,102,.1); border: 1px solid rgba(255,209,102,.2); }
+  .trad h3 { font-family: var(--display); font-size: 1.25rem; margin: 1rem 0 .1rem; }
+  .trad .he-word { font-family: 'Frank Ruhl Libre', serif; color: var(--gold); font-size: .95rem; }
+  .trad p { color: var(--muted); margin: .5rem 0 0; font-size: .95rem; }
+
+  /* Recipes */
+  .recipe { padding: 1.8rem; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line); }
+  .recipe .meta { display: flex; gap: .5rem; flex-wrap: wrap; margin: 0 0 1rem; }
+  .recipe .meta span { font-size: .78rem; padding: .3em .8em; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+  .recipe h3 { font-family: var(--display); font-size: 1.6rem; margin: 0 0 .6rem; }
+  .recipe h4 { font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); margin: 1.2rem 0 .5rem; }
+  .recipe ul, .recipe ol { margin: 0; padding-left: 1.2rem; color: var(--muted); }
+  .recipe li { margin: .25rem 0; }
+  .recipe li::marker { color: var(--gold); }
+
   /* Footer */
   footer { position: relative; z-index: 1; text-align: center; padding: 5rem 0 2.5rem; }
   .sig { font-family: var(--display); font-style: italic; font-size: clamp(1.3rem, 3vw, 1.7rem); margin: 0 0 2.5rem; }
+  .foot-links { display: flex; justify-content: center; gap: 1.4rem; flex-wrap: wrap; margin: 0 0 2rem; font-size: .9rem; }
+  .foot-links a { color: var(--muted); text-decoration: none; }
+  .foot-links a:hover { color: var(--gold); }
   .credit { font-size: .75rem; color: var(--muted); margin: 0; padding-top: 1.5rem; border-top: 1px solid var(--line); }
   .credit a { color: inherit; }
   @media (prefers-reduced-motion: reduce) { .candle.lit::before { animation: none; } html { scroll-behavior: auto; } }
@@ -163,13 +237,25 @@
 <body>
 <canvas id="sparkles" aria-hidden="true"></canvas>
 
-<nav>
+<nav aria-label="Main">
   <div class="wrap">
-    <a class="brand" href="#top">🕎 Liquid Cooled <span>Crusaders</span></a>
-    <ul>
-      <li><a href="#celebrate">Celebrate</a></li>
-      <li><a href="#games">Games</a></li>
-    </ul>
+    <div class="bar">
+      <a class="brand" href="https://liquidcooledcrusaders.com" title="Back to Liquid Cooled Crusaders">
+        <span class="logo" aria-hidden="true">LCC</span>
+        <span class="brand-text"><b>Liquid Cooled Crusaders</b><small>🕎 <span>Hanukkah</span></small></span>
+      </a>
+      <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="navlinks">☰</button>
+      <ul class="navlinks" id="navlinks">
+        <li><a href="#story">Story</a></li>
+        <li><a href="#celebrate">Celebrate</a></li>
+        <li><a href="#blessings">Blessings</a></li>
+        <li><a href="#calendar">Calendar</a></li>
+        <li><a href="#traditions">Traditions</a></li>
+        <li><a href="#recipes">Recipes</a></li>
+        <li><a href="#games">Games</a></li>
+      </ul>
+      <a class="btn nav-cta" href="#celebrate">🕯️ Light the menorah</a>
+    </div>
   </div>
 </nav>
 
@@ -194,6 +280,25 @@
 </header>
 
 <main>
+  <section class="block" id="story">
+    <div class="wrap">
+      <div class="head">
+        <h2>The story of Hanukkah</h2>
+        <p>Over 2,000 years ago, a small band of rebels took back the Temple in Jerusalem.</p>
+      </div>
+      <ol class="timeline">
+        <li data-n="1"><div class="when">167 BCE</div><h3>A ban on being Jewish</h3>
+          <p>The Seleucid Greek king Antiochus IV outlawed Torah study, Shabbat and circumcision, and set up an altar to Zeus in the Holy Temple.</p></li>
+        <li data-n="2"><div class="when">The revolt</div><h3>The Maccabees rise up</h3>
+          <p>In the village of Modi'in, the priest Mattathias and his five sons refused to bow. Led by Judah Maccabee, "the hammer", a small army took on one of the great empires of the day.</p></li>
+        <li data-n="3"><div class="when">25 Kislev, 164 BCE</div><h3>The Temple is rededicated</h3>
+          <p>The Maccabees retook Jerusalem, cleansed the Temple and rededicated it. <em>Hanukkah</em> means "dedication".</p></li>
+        <li data-n="4"><div class="when">The miracle</div><h3>One day of oil, eight days of light</h3>
+          <p>The Talmud tells that only one sealed jar of pure oil was found, enough to light the menorah for a single day. It burned for eight, until new oil could be made.</p></li>
+      </ol>
+    </div>
+  </section>
+
   <section class="block" id="celebrate">
     <div class="wrap">
       <div class="head">
@@ -221,6 +326,99 @@
           <div class="base" aria-hidden="true"></div>
           <button id="light">Light the shamash</button>
           <p id="status" aria-live="polite"></p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="blessings">
+    <div class="wrap">
+      <div class="head">
+        <h2>The blessings</h2>
+        <p>Said each night before lighting. The third is added on the first night only.</p>
+      </div>
+      <div class="blessings">
+        <div class="blessing"><div class="tag">Every night · 1</div>
+          <p class="heb" lang="he">בָּרוּךְ אַתָּה יְיָ אֱלֹהֵינוּ מֶלֶךְ הָעוֹלָם, אֲשֶׁר קִדְּשָׁנוּ בְּמִצְוֹתָיו וְצִוָּנוּ לְהַדְלִיק נֵר שֶׁל חֲנֻכָּה</p>
+          <p class="tr">Baruch atah Adonai, Eloheinu melech ha'olam, asher kid'shanu b'mitzvotav v'tzivanu l'hadlik ner shel Hanukkah.</p>
+          <p class="en">Blessed are You, Lord our God, Ruler of the universe, who made us holy with His commandments and commanded us to light the Hanukkah candles.</p></div>
+        <div class="blessing"><div class="tag">Every night · 2</div>
+          <p class="heb" lang="he">בָּרוּךְ אַתָּה יְיָ אֱלֹהֵינוּ מֶלֶךְ הָעוֹלָם, שֶׁעָשָׂה נִסִּים לַאֲבוֹתֵינוּ בַּיָּמִים הָהֵם בַּזְּמַן הַזֶּה</p>
+          <p class="tr">Baruch atah Adonai, Eloheinu melech ha'olam, she'asah nisim la'avoteinu bayamim haheim bazman hazeh.</p>
+          <p class="en">Blessed are You, Lord our God, Ruler of the universe, who performed miracles for our ancestors in those days, at this season.</p></div>
+        <div class="blessing"><div class="tag">First night only · Shehecheyanu</div>
+          <p class="heb" lang="he">בָּרוּךְ אַתָּה יְיָ אֱלֹהֵינוּ מֶלֶךְ הָעוֹלָם, שֶׁהֶחֱיָנוּ וְקִיְּמָנוּ וְהִגִּיעָנוּ לַזְּמַן הַזֶּה</p>
+          <p class="tr">Baruch atah Adonai, Eloheinu melech ha'olam, shehecheyanu v'kiy'manu v'higianu lazman hazeh.</p>
+          <p class="en">Blessed are You, Lord our God, Ruler of the universe, who has kept us alive, sustained us, and brought us to this season.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="calendar">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="cal-title">Candle calendar</h2>
+        <p>Add a new candle each night, placed from the right, and light the newest one first.</p>
+      </div>
+      <div class="nights" id="nights"></div>
+    </div>
+  </section>
+
+  <section class="block" id="traditions">
+    <div class="wrap">
+      <div class="head">
+        <h2>Traditions</h2>
+        <p>The customs that make eight nights feel like Hanukkah.</p>
+      </div>
+      <div class="traditions">
+        <div class="trad"><div class="ico">🕎</div><h3>The menorah in the window</h3><div class="he-word" lang="he">פרסומי ניסא · Pirsumei nisa</div>
+          <p>The hanukkiah is placed where passersby can see it, to "publicize the miracle" to the whole street.</p></div>
+        <div class="trad"><div class="ico">🎲</div><h3>Spinning the dreidel</h3><div class="he-word" lang="he">סביבון · Sevivon</div>
+          <p>Its letters stand for "Nes Gadol Haya Sham", a great miracle happened there. In Israel the last letter is פ, for "Po": here.</p></div>
+        <div class="trad"><div class="ico">🪙</div><h3>Hanukkah gelt</h3><div class="he-word" lang="he">דמי חנוכה · Dmei Hanukkah</div>
+          <p>"Gelt" is Yiddish for money. Kids get coins, real or chocolate, and usually gamble them right away on the dreidel.</p></div>
+        <div class="trad"><div class="ico">🍩</div><h3>Foods fried in oil</h3><div class="he-word" lang="he">לביבות וסופגניות · Levivot & sufganiyot</div>
+          <p>Latkes and jelly doughnuts are fried in oil to remember the miracle of the oil. Calories don't count for eight nights.</p></div>
+        <div class="trad"><div class="ico">🎶</div><h3>Singing Maoz Tzur</h3><div class="he-word" lang="he">מעוז צור · Rock of Ages</div>
+          <p>A medieval song sung after lighting, recalling how the Jewish people were saved again and again throughout history.</p></div>
+        <div class="trad"><div class="ico">🧀</div><h3>Eating dairy</h3><div class="he-word" lang="he">יהודית · Judith</div>
+          <p>Many eat cheese on Hanukkah, remembering the heroine Judith, who fed salty cheese and wine to an enemy general.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="recipes">
+    <div class="wrap">
+      <div class="head">
+        <h2>Recipes</h2>
+        <p>Two classics. Get the oil hot and the paper towels ready.</p>
+      </div>
+      <div class="grid">
+        <article class="recipe">
+          <h3>🥔 Crispy potato latkes</h3>
+          <div class="meta"><span>Makes ~20</span><span>45 min</span><span>Easy</span></div>
+          <h4>Ingredients</h4>
+          <ul><li>2 lb (900 g) russet potatoes, peeled</li><li>1 medium onion</li><li>2 eggs</li>
+            <li>¼ cup flour or matzo meal</li><li>1 tsp salt, plus pepper</li><li>Neutral oil for frying</li></ul>
+          <h4>Method</h4>
+          <ol><li>Grate the potatoes and onion on the large holes of a grater.</li>
+            <li>Squeeze out as much liquid as you can in a clean towel. Dry means crispy.</li>
+            <li>Mix in the eggs, flour, salt and pepper.</li>
+            <li>Fry spoonfuls in ¼ inch of hot oil, flattened, 3 to 4 minutes a side until deep golden.</li>
+            <li>Drain on paper towels. Serve hot with applesauce and sour cream.</li></ol>
+        </article>
+        <article class="recipe">
+          <h3>🍩 Sufganiyot (jelly doughnuts)</h3>
+          <div class="meta"><span>Makes ~16</span><span>2½ hours</span><span>Medium</span></div>
+          <h4>Ingredients</h4>
+          <ul><li>3½ cups (450 g) flour</li><li>2¼ tsp (1 packet) instant yeast</li><li>¼ cup sugar, ½ tsp salt</li>
+            <li>¾ cup warm milk, 2 eggs</li><li>4 tbsp soft butter</li><li>Strawberry jam, powdered sugar, oil for frying</li></ul>
+          <h4>Method</h4>
+          <ol><li>Mix the flour, yeast, sugar and salt, then add the milk and eggs. Knead in the butter until smooth.</li>
+            <li>Cover and let rise about 1 hour, until doubled.</li>
+            <li>Roll ½ inch thick, cut 3 inch rounds, and let rise 30 minutes more.</li>
+            <li>Fry at 350°F (175°C), 1 to 2 minutes a side, until golden.</li>
+            <li>Pipe in jam through the side and dust with powdered sugar.</li></ol>
         </article>
       </div>
     </div>
@@ -261,6 +459,7 @@
 <footer>
   <div class="wrap">
     <p class="sig">With love, from the Big Yahu :D</p>
+    <p class="foot-links"><a href="https://liquidcooledcrusaders.com">← Liquid Cooled Crusaders</a><a href="#story">Story</a><a href="#blessings">Blessings</a><a href="#recipes">Recipes</a><a href="#games">Games</a><a href="#top">Back to top ↑</a></p>
     <p class="credit">Photo: Avi Ohayon, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, via Wikimedia Commons</p>
   </div>
 </footer>
@@ -645,6 +844,36 @@
     showQuestion();
   };
   showQuestion();
+  // ---- Nav: mobile menu + highlight the section you're reading ----
+  const burger = document.getElementById('burger'), navlinks = document.getElementById('navlinks');
+  const setMenu = open => { navlinks.classList.toggle('open', open); burger.setAttribute('aria-expanded', open); burger.textContent = open ? '✕' : '☰'; };
+  burger.onclick = () => setMenu(!navlinks.classList.contains('open'));
+  navlinks.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
+  const navA = [...navlinks.querySelectorAll('a')];
+  const seen = new Map();
+  const io = new IntersectionObserver(entries => {
+    for (const e of entries) seen.set(e.target.id, e.isIntersecting);
+    const cur = navA.map(a => a.hash.slice(1)).find(id => seen.get(id));
+    navA.forEach(a => a.classList.toggle('active', a.hash.slice(1) === cur));
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  document.querySelectorAll('section.block').forEach(sec => io.observe(sec));
+
+  // ---- Candle calendar for this (or next) Hanukkah ----
+  (function calendar() {
+    let s; try { s = hanukkahStatus(new Date()); } catch { s = null; }
+    if (!s) { document.getElementById('calendar').hidden = true; navA.find(a => a.hash === '#calendar').parentElement.hidden = true; return; }
+    document.getElementById('cal-title').textContent = `Candle calendar ${s.start.getFullYear()}`;
+    const fmt = { weekday: 'short', month: 'short', day: 'numeric' };
+    document.getElementById('nights').innerHTML = Array.from({ length: 8 }, (_, i) => {
+      const d = new Date(s.start); d.setDate(d.getDate() + i);
+      const note = d.getDay() === 5 ? 'Friday: light before the Shabbat candles.'
+                 : d.getDay() === 6 ? 'Saturday: light after Havdalah.'
+                 : i === 0 ? 'Add the Shehecheyanu blessing.' : 'Light after nightfall.';
+      return `<div class="night${s.tonight === i + 1 ? ' now' : ''}"><div class="n">Night ${i + 1}${s.tonight === i + 1 ? ' · Tonight' : ''}</div>
+        <div class="d">${d.toLocaleDateString(undefined, fmt)}</div><div class="flames" aria-label="${i + 1} candles plus the shamash">${'🕯️'.repeat(i + 1)}</div>
+        <p class="note">${note}</p></div>`;
+    }).join('');
+  })();
 </script>
 </body>
 </html>
