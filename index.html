@@ -65,6 +65,38 @@
           animation: fall linear forwards; }
   @keyframes fall { to { transform: translateY(calc(100vh + 6rem)) rotate(720deg); } }
 
+  /* Countdown banner */
+  .countdown { margin: 1rem auto 0; padding: .8rem 1rem; border-radius: 16px; max-width: 520px;
+               border: 1px solid rgba(255,215,94,.4); background: rgba(255,215,94,.08); }
+  .countdown .clock { display: flex; justify-content: center; gap: .8rem; margin: .4rem 0 0; }
+  .countdown .clock div { min-width: 3.2em; }
+  .countdown .clock b { display: block; font-size: 1.8rem; color: var(--gold); font-variant-numeric: tabular-nums; }
+  .countdown .clock small { font-size: .75rem; opacity: .8; text-transform: uppercase; letter-spacing: .05em; }
+  .countdown button { margin-top: .6rem; }
+
+  /* Sufganiyah catch */
+  #catch { width: 300px; max-width: 100%; aspect-ratio: 300 / 360; border-radius: 16px; touch-action: none;
+           background: linear-gradient(#13285e, #0a1633); border: 1px solid rgba(255,215,94,.4); cursor: none; }
+  .scoreline { display: flex; gap: 1.2rem; justify-content: center; margin: 0 0 .5rem; }
+  .scoreline b { color: var(--gold); }
+
+  /* Trivia */
+  .quiz { width: 100%; max-width: 340px; }
+  .quiz .q { min-height: 3em; font-size: 1.05rem; }
+  .quiz .choices { display: grid; gap: .5rem; }
+  .quiz .choices button { font-size: .95rem; padding: .5em 1em; background: transparent; color: #f5f0e1;
+                          border: 1px solid rgba(255,215,94,.5); }
+  .quiz .choices button:hover:not(:disabled) { background: rgba(255,215,94,.15); }
+  .quiz .choices button.right { background: #2e8b57; border-color: #2e8b57; color: #fff; }
+  .quiz .choices button.wrong { background: #a33; border-color: #a33; color: #fff; }
+  .quiz .fact { min-height: 2.5em; font-size: .9rem; opacity: .9; font-style: italic; }
+  .mini { display: flex; justify-content: center; gap: 6px; align-items: flex-end; margin: .3rem 0 .6rem; height: 40px; }
+  .mini i { width: 8px; height: 26px; background: #e8eefc; border-radius: 2px; position: relative; opacity: .5; }
+  .mini i.lit { opacity: 1; }
+  .mini i.lit::before { content: ""; position: absolute; left: 50%; top: -12px; width: 8px; height: 11px;
+         transform: translateX(-50%); border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+         background: radial-gradient(circle at 50% 70%, #fff6b0, #ffb300 60%, #ff6a00); }
+
   .sig { margin-top: 1.5rem; font-style: italic; font-size: 1.3rem; }
   .credit { position: fixed; bottom: 4px; right: 8px; font-size: .7rem; opacity: .6; margin: 0; }
   .credit a { color: inherit; }
@@ -77,6 +109,12 @@
   <div class="he" lang="he">חנוכה שמח</div>
   <h1>Happy Hanukkah,<br>all the Liquid Cooled Crusaders!</h1>
   <p>Eight nights of light, latkes and sufganiyot. 🕎</p>
+
+  <section class="countdown" aria-label="Hanukkah countdown" id="countdown" aria-live="polite">
+    <div id="cd-title"></div>
+    <div class="clock" id="cd-clock"></div>
+    <button class="small" id="cd-light" hidden>Light tonight's candles</button>
+  </section>
 
   <div class="play">
     <section aria-label="Dreidel game">
@@ -97,6 +135,25 @@
       <div class="base" aria-hidden="true"></div>
       <button id="light">Light the shamash</button>
       <p id="status" aria-live="polite"></p>
+    </section>
+
+    <section aria-label="Sufganiyah catch game">
+      <h2>Sufganiyah catch</h2>
+      <p class="scoreline"><span>Score <b id="c-score">0</b></span><span>Lives <b id="c-lives">❤️❤️❤️</b></span><span>Best <b id="c-best">0</b></span></p>
+      <canvas id="catch" width="300" height="360" tabindex="0" aria-label="Catch game: move the pan with the mouse, finger or arrow keys"></canvas>
+      <p class="hint">Catch 🍩 and 🥔 latkes, grab 🪙 for +3. Dodge 💧: water and hot oil don't mix!</p>
+      <button class="small" id="c-start">Start</button>
+    </section>
+
+    <section aria-label="Hanukkah trivia">
+      <h2>Trivia: light a candle per answer</h2>
+      <div class="quiz">
+        <div class="mini" id="q-candles" aria-hidden="true"></div>
+        <p class="q" id="q-text"></p>
+        <div class="choices" id="q-choices"></div>
+        <p class="fact" id="q-fact" aria-live="polite"></p>
+        <button class="small" id="q-next" hidden>Next</button>
+      </div>
     </section>
   </div>
 
@@ -279,14 +336,210 @@
       status.textContent = '';
       return;
     }
-    // Each night lights that many candles (the newest one first, from left).
-    night++;
-    nights.forEach((idx, n) => candles[idx].classList.toggle('lit', n < night));
+    lightNight(night + 1);
+  };
+  // Each night lights that many candles (the newest one first, from left).
+  function lightNight(n) {
+    night = n;
+    shamash.classList.add('lit');
+    nights.forEach((idx, i) => candles[idx].classList.toggle('lit', i < night));
     chime(scale[night - 1]);
     if (night === 8) geltShower(50);
     status.textContent = night === 8 ? 'All eight nights lit! Chag sameach! 🎉' : `Night ${night} of 8`;
     btn.textContent = night === 8 ? 'Start over' : `Light night ${night + 1}`;
+  }
+
+  // ---- Countdown: finds 25 Kislev with the browser's Hebrew calendar, so it works every year ----
+  // HANUKKAH-START
+  // Returns the civil date (local midnight) whose evening is the first candle: the day before 25 Kislev.
+  function firstCandleOnOrAfter(from) {
+    const fmt = new Intl.DateTimeFormat('en-u-ca-hebrew', { day: 'numeric', month: 'long' });
+    const d = new Date(from.getFullYear(), from.getMonth(), from.getDate() + 1, 12);
+    for (let i = 0; i < 400; i++, d.setDate(d.getDate() + 1)) {
+      const p = fmt.formatToParts(d), get = t => p.find(x => x.type === t)?.value;
+      if (get('month') === 'Kislev' && get('day') === '25') return new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1);
+    }
+    return null;
+  }
+  // Which night is tonight (1-8), or 0 if Hanukkah isn't on, plus the next/current first-candle date.
+  function hanukkahStatus(now) {
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const start = firstCandleOnOrAfter(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 7));
+    if (!start) return null;
+    const day = Math.round((today - start) / 864e5);
+    if (day >= 0 && day <= 7) return { tonight: day + 1, start };
+    return { tonight: 0, start };
+  }
+  // HANUKKAH-END
+
+  const cdTitle = document.getElementById('cd-title'), cdClock = document.getElementById('cd-clock');
+  const cdLight = document.getElementById('cd-light');
+  function updateCountdown() {
+    let s;
+    try { s = hanukkahStatus(new Date()); } catch { s = null; }
+    if (!s) { document.getElementById('countdown').hidden = true; return; }
+    if (s.tonight) {
+      cdTitle.innerHTML = `🕎 <b>It's Hanukkah!</b> Tonight is night ${s.tonight} of 8.`;
+      cdClock.innerHTML = '';
+      cdLight.hidden = false;
+      cdLight.onclick = () => lightNight(s.tonight);
+      return;
+    }
+    cdLight.hidden = true;
+    const target = new Date(s.start); target.setHours(17); // roughly sundown
+    const when = target.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+    cdTitle.textContent = `Next Hanukkah: first candle ${when} at sundown`;
+    let left = Math.max(0, target - Date.now()) / 1000;
+    const units = [['days', 86400], ['hours', 3600], ['min', 60], ['sec', 1]].map(([name, size]) => {
+      const v = Math.floor(left / size); left -= v * size; return `<div><b>${v}</b><small>${name}</small></div>`;
+    });
+    cdClock.innerHTML = units.join('');
+  }
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+
+  // ---- Sufganiyah catch: move the pan, catch food, dodge water ----
+  const cc = document.getElementById('catch'), g2 = cc.getContext('2d');
+  const W = 300, H = 360, PAN_Y = H - 34;
+  const KINDS = [
+    { e: '🍩', pts: 1, weight: 4 }, { e: '🥔', pts: 1, weight: 3 },
+    { e: '🪙', pts: 3, weight: 1, bonus: true }, { e: '💧', pts: 0, weight: 2, bad: true },
+  ];
+  const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } },
+                  set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+  let best = +store.get('catchBest') || 0, score = 0, lives = 3, running = false;
+  let panX = W / 2, keyDir = 0, items = [], spawnIn = 0, elapsed = 0, prevT = 0, flash = 0;
+  const scoreEl = document.getElementById('c-score'), livesEl = document.getElementById('c-lives');
+  const bestEl = document.getElementById('c-best'), cStart = document.getElementById('c-start');
+  function hud() {
+    scoreEl.textContent = score; bestEl.textContent = best;
+    livesEl.textContent = '❤️'.repeat(lives) + '🖤'.repeat(3 - lives);
+  }
+  function pick() {
+    const water = 2 + elapsed / 15; // more water as the game goes on
+    const total = KINDS.reduce((s, k) => s + (k.bad ? water : k.weight), 0);
+    let r = Math.random() * total;
+    for (const k of KINDS) if ((r -= k.bad ? water : k.weight) < 0) return k;
+    return KINDS[0];
+  }
+  function drawCatch() {
+    g2.clearRect(0, 0, W, H);
+    if (flash > 0) { g2.fillStyle = `rgba(200,40,40,${flash})`; g2.fillRect(0, 0, W, H); }
+    g2.font = '28px serif'; g2.textAlign = 'center'; g2.textBaseline = 'middle';
+    for (const it of items) g2.fillText(it.k.e, it.x, it.y);
+    // the frying pan
+    g2.fillStyle = '#6b4a2b'; g2.fillRect(panX + 30, PAN_Y + 2, 40, 7);
+    g2.fillStyle = '#2b2b2b'; g2.beginPath(); g2.ellipse(panX, PAN_Y + 6, 38, 11, 0, 0, 7); g2.fill();
+    g2.fillStyle = '#ffd75e'; g2.globalAlpha = .55; g2.beginPath(); g2.ellipse(panX, PAN_Y + 3, 30, 6, 0, 0, 7); g2.fill();
+    g2.globalAlpha = 1;
+    if (!running) {
+      g2.fillStyle = 'rgba(10,22,51,.7)'; g2.fillRect(0, H / 2 - 50, W, 100);
+      g2.fillStyle = '#ffd75e'; g2.font = '22px Georgia';
+      g2.fillText(lives === 0 ? `Game over: ${score} points` : 'Press Start', W / 2, H / 2 - 12);
+      g2.font = '14px Georgia'; g2.fillStyle = '#f5f0e1';
+      g2.fillText(lives === 0 && score >= best && score > 0 ? '🏆 New best!' : 'Mouse, finger or ← → keys', W / 2, H / 2 + 18);
+    }
+  }
+  function stepCatch(t) {
+    if (!running) return;
+    const dt = Math.min((t - (prevT || t)) / 1000, 0.05); prevT = t; elapsed += dt;
+    panX = Math.max(38, Math.min(W - 38, panX + keyDir * 320 * dt));
+    if ((spawnIn -= dt) <= 0) {
+      spawnIn = Math.max(0.35, 0.95 - elapsed * 0.012);
+      items.push({ k: pick(), x: 20 + Math.random() * (W - 40), y: -20, v: 110 + elapsed * 4 + Math.random() * 40 });
+    }
+    for (const it of items) {
+      const prevY = it.y; it.y += it.v * dt;
+      if (prevY < PAN_Y && it.y >= PAN_Y && Math.abs(it.x - panX) < 44) {
+        it.done = true;
+        if (it.k.bad) { lives--; flash = .5; chime(150, .4); }
+        else { score += it.k.pts; chime(it.k.bonus ? 1047 : 523 + (score % 8) * 60, .25); }
+      } else if (it.y > H + 20) {
+        it.done = true;
+        if (!it.k.bad && !it.k.bonus) { lives--; flash = .35; chime(200, .3); } // dropped the food
+      }
+    }
+    items = items.filter(it => !it.done);
+    flash = Math.max(0, flash - dt * 1.5);
+    if (lives <= 0) {
+      lives = 0; running = false; cStart.textContent = 'Play again';
+      if (score > best) { best = score; store.set('catchBest', best); geltShower(30); }
+    }
+    hud(); drawCatch();
+    if (running) requestAnimationFrame(stepCatch);
+  }
+  cStart.onclick = () => {
+    score = 0; lives = 3; items = []; elapsed = 0; spawnIn = 0.5; prevT = 0; flash = 0; running = true;
+    cStart.textContent = 'Restart'; cc.focus(); hud(); requestAnimationFrame(stepCatch);
   };
+  const movePan = e => { const r = cc.getBoundingClientRect(); panX = Math.max(38, Math.min(W - 38, (e.clientX - r.left) / r.width * W)); if (!running) drawCatch(); };
+  cc.addEventListener('pointermove', movePan);
+  cc.addEventListener('pointerdown', movePan);
+  cc.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); keyDir = e.key === 'ArrowLeft' ? -1 : 1; }
+    if ((e.key === ' ' || e.key === 'Enter') && !running) { e.preventDefault(); cStart.click(); }
+  });
+  cc.addEventListener('keyup', e => { if ((e.key === 'ArrowLeft' && keyDir < 0) || (e.key === 'ArrowRight' && keyDir > 0)) keyDir = 0; });
+  hud(); drawCatch();
+
+  // ---- Trivia: eight questions, one candle per right answer ----
+  const QUESTIONS = [
+    ['What does the Hebrew word "Hanukkah" mean?', ['Dedication', 'Light', 'Miracle', 'Victory'],
+     'The holiday marks the rededication of the Second Temple in Jerusalem.'],
+    ['Who led the revolt against the Seleucid Greeks?', ['Judah Maccabee', 'King David', 'Moses', 'Alexander the Great'],
+     'Judah and his brothers were known as the Maccabees, "the hammers".'],
+    ['The oil found in the Temple should have lasted one day. How long did it burn?', ['Eight days', 'Seven days', 'Forty days', 'Three days'],
+     "That's why we celebrate for eight nights."],
+    ['What is the helper candle used to light the others called?', ['Shamash', 'Shofar', 'Challah', 'Mezuzah'],
+     'Shamash means "attendant" or "helper".'],
+    ['What are sufganiyot?', ['Jelly doughnuts', 'Potato pancakes', 'Chocolate coins', 'Honey cakes'],
+     'Fried in oil, like latkes, to remember the miracle of the oil.'],
+    ['Outside Israel, what does the פ on a dreidel get swapped for?', ['ש (Shin)', 'א (Alef)', 'ב (Bet)', 'ת (Tav)'],
+     'Shin for "Sham": "a great miracle happened there" instead of "here".'],
+    ['In which Hebrew month does Hanukkah begin?', ['Kislev', 'Nisan', 'Tishrei', 'Adar'],
+     'It starts on the 25th of Kislev, which is why the date moves around in December.'],
+    ['How many candles burn over all eight nights, counting the shamash each night?', ['44', '36', '64', '45'],
+     '1+2+…+8 = 36 candles, plus 8 shamash lightings = 44.'],
+  ];
+  const qCandles = document.getElementById('q-candles'), qText = document.getElementById('q-text');
+  const qChoices = document.getElementById('q-choices'), qFact = document.getElementById('q-fact');
+  const qNext = document.getElementById('q-next');
+  let qi = 0, right = 0;
+  qCandles.innerHTML = '<i></i>'.repeat(8);
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  function showQuestion() {
+    qFact.textContent = ''; qNext.hidden = true;
+    if (qi === QUESTIONS.length) {
+      qText.textContent = right === 8 ? 'Perfect! All eight candles lit! 🕎' : `You lit ${right} of 8 candles.`;
+      qChoices.innerHTML = '';
+      if (right === 8) { geltShower(40); [523, 659, 784, 1047].forEach((hz, i) => setTimeout(() => chime(hz), i * 150)); }
+      qNext.textContent = 'Play again'; qNext.hidden = false;
+      return;
+    }
+    const [q, choices, fact] = QUESTIONS[qi];
+    qText.textContent = `${qi + 1}. ${q}`;
+    qChoices.innerHTML = '';
+    for (const c of shuffle([...choices])) {
+      const b = document.createElement('button');
+      b.textContent = c;
+      b.onclick = () => {
+        const ok = c === choices[0];
+        for (const x of qChoices.children) { x.disabled = true; if (x.textContent === choices[0]) x.classList.add('right'); }
+        if (ok) { qCandles.children[right++].classList.add('lit'); chime(scale[right - 1]); }
+        else { b.classList.add('wrong'); chime(220, .4); }
+        qFact.textContent = (ok ? 'Yes! ' : 'Not quite. ') + fact;
+        qi++; qNext.textContent = qi === QUESTIONS.length ? 'See score' : 'Next'; qNext.hidden = false; qNext.focus();
+      };
+      qChoices.append(b);
+    }
+  }
+  qNext.onclick = () => {
+    if (qi === QUESTIONS.length && qNext.textContent === 'Play again') {
+      qi = 0; right = 0; for (const c of qCandles.children) c.classList.remove('lit');
+    }
+    showQuestion();
+  };
+  showQuestion();
 </script>
 </body>
 </html>
