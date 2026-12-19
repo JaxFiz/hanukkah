@@ -154,6 +154,17 @@
            background: linear-gradient(#13285e, #0a1633); border: 1px solid var(--line); cursor: none; }
   .scoreline { display: flex; gap: 1.4rem; justify-content: center; margin: 0 0 .8rem; font-size: .9rem; color: var(--muted); }
   .scoreline b { color: var(--gold); font-weight: 600; }
+  .lb-submit { display: flex; gap: .5rem; justify-content: center; margin: .9rem 0 0; }
+  .lb-submit input { font: 500 .9rem var(--sans); padding: .55em 1em; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,.05); color: var(--ink); width: 11rem; }
+  .lb { margin-top: 1.2rem; text-align: left; border-top: 1px solid var(--line); padding-top: 1rem; }
+  .lb h4 { margin: 0 0 .6rem; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+  .lb ol { margin: 0; padding: 0; list-style: none; counter-reset: r; font-size: .92rem; }
+  .lb li { display: flex; justify-content: space-between; gap: 1rem; padding: .35rem .6rem; border-radius: 10px; counter-increment: r; }
+  .lb li:not(.muted)::before { content: counter(r); width: 1.4rem; color: var(--muted); }
+  .lb li span { flex: 1; } .lb li b { color: var(--gold); }
+  .lb li:nth-child(1):not(.muted) { background: rgba(255,209,102,.1); }
+  .lb li.mine { outline: 1px solid rgba(255,209,102,.5); }
+  .lb .muted { color: var(--muted); }
   #c-start { margin-top: .9rem; }
 
   /* Trivia */
@@ -438,6 +449,14 @@
           <canvas id="catch" width="300" height="360" tabindex="0" aria-label="Catch game: move the pan with the mouse, finger or arrow keys"></canvas>
           <p class="hint">Catch 🍩 and 🥔 latkes, grab 🪙 for +3. Dodge 💧: water and hot oil don't mix!</p>
           <button id="c-start">Start</button>
+          <form class="lb-submit" id="lb-form" hidden>
+            <input id="lb-name" maxlength="16" placeholder="Your name" autocomplete="nickname" aria-label="Your name for the leaderboard" required>
+            <button class="small" id="lb-send">Post score</button>
+          </form>
+          <div class="lb">
+            <h4>🏆 Crusader leaderboard</h4>
+            <ol id="lb-list"><li class="muted">Loading…</li></ol>
+          </div>
         </article>
 
         <article class="card" aria-label="Hanukkah trivia">
@@ -767,11 +786,13 @@
     if (lives <= 0) {
       lives = 0; running = false; cStart.textContent = 'Play again';
       if (score > best) { best = score; store.set('catchBest', best); geltShower(30); }
+      offerScore(score);
     }
     hud(); drawCatch();
     if (running) requestAnimationFrame(stepCatch);
   }
   cStart.onclick = () => {
+    lbForm.hidden = true;
     score = 0; lives = 3; items = []; elapsed = 0; spawnIn = 0.5; prevT = 0; flash = 0; running = true;
     cStart.textContent = 'Restart'; cc.focus(); hud(); requestAnimationFrame(stepCatch);
   };
@@ -785,6 +806,46 @@
   cc.addEventListener('keyup', e => { if ((e.key === 'ArrowLeft' && keyDir < 0) || (e.key === 'ArrowRight' && keyDir > 0)) keyDir = 0; });
   hud(); drawCatch();
   document.fonts?.ready.then(() => { if (!running) drawCatch(); });
+
+  // ---- Leaderboard (Supabase; the publishable key is meant to be public, the table only allows reading and adding scores) ----
+  const LB_URL = 'https://qdwjcioqppsftvvggxiv.supabase.co/rest/v1/scores';
+  const LB_KEY = 'sb_publishable_aReY3fvk7Uq33Y6ns0JdCw_-rkM3FUZ';
+  const lbHead = { apikey: LB_KEY, 'Content-Type': 'application/json' };
+  const lbForm = document.getElementById('lb-form'), lbName = document.getElementById('lb-name');
+  const lbSend = document.getElementById('lb-send'), lbList = document.getElementById('lb-list');
+  let pending = 0, lastPosted = null;
+  lbName.value = store.get('lbName') || '';
+  async function loadBoard() {
+    try {
+      const r = await fetch(`${LB_URL}?select=name,score&game=eq.catch&order=score.desc,created_at.asc&limit=10`, { headers: lbHead });
+      if (!r.ok) throw 0;
+      const rows = await r.json();
+      lbList.replaceChildren(...(rows.length ? rows.map(x => {
+        const li = document.createElement('li'), n = document.createElement('span'), b = document.createElement('b');
+        n.textContent = x.name; b.textContent = x.score; li.append(n, b);
+        if (lastPosted && x.name === lastPosted.name && x.score === lastPosted.score) li.className = 'mine';
+        return li;
+      }) : [Object.assign(document.createElement('li'), { className: 'muted', textContent: 'No scores yet. Be the first!' })]));
+    } catch { lbList.innerHTML = '<li class="muted">Leaderboard is offline right now.</li>'; }
+  }
+  function offerScore(s) {
+    if (s < 1) return;
+    pending = s; lbSend.disabled = false; lbSend.textContent = `Post ${s} pts`; lbForm.hidden = false;
+    if (!lbName.value) lbName.focus();
+  }
+  lbForm.onsubmit = async e => {
+    e.preventDefault();
+    const name = lbName.value.trim().slice(0, 16);
+    if (!name || !pending) return;
+    lbSend.disabled = true; lbSend.textContent = 'Posting…';
+    try {
+      const r = await fetch(LB_URL, { method: 'POST', headers: lbHead, body: JSON.stringify({ game: 'catch', name, score: Math.min(pending, 2000) }) });
+      if (!r.ok) throw 0;
+      store.set('lbName', name); lastPosted = { name, score: Math.min(pending, 2000) }; pending = 0;
+      lbForm.hidden = true; loadBoard();
+    } catch { lbSend.disabled = false; lbSend.textContent = 'Try again'; }
+  };
+  loadBoard();
 
   // ---- Trivia: eight questions, one candle per right answer ----
   const QUESTIONS = [
